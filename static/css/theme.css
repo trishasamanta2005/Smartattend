@@ -1,0 +1,826 @@
+:root {
+    color-scheme: light;
+    background: var(--theme-page);
+    color: var(--theme-text);
+    --theme-page: #FFF4EA;
+    --theme-surface: #E8D5BE;
+    --theme-surface-raised: #F0E1D0;
+    --theme-surface-muted: #F3E5D6;
+    --theme-text: #76504B;
+    --theme-muted: #80645B;
+    --theme-subtle: #92786E;
+    --theme-border: #D8C3AE;
+    --theme-input: #FFF9F3;
+    --theme-link: #A74F55;
+    --theme-primary: #D98583;
+    --theme-primary-hover: #C87578;
+    --theme-primary-text: #211514;
+    --theme-sidebar: #76504B;
+    --theme-sidebar-text: #FFF4EA;
+    --theme-sidebar-muted: #E8D5BE;
+    --theme-sidebar-active: #C87578;
+    --theme-positive-bg: #F0E1D0;
+    --theme-positive-text: #76504B;
+    --theme-negative-bg: #F5DEDA;
+    --theme-negative-text: #8C4546;
+    --theme-neutral-bg: #E8D5BE;
+    --theme-neutral-text: #76504B;
+    --theme-warning-bg: #F3E5D6;
+    --theme-warning-text: #76504B;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+    background: var(--theme-page);
+    color: var(--theme-text);
+    --theme-page: #211B19;
+    --theme-surface: #302522;
+    --theme-surface-raised: #3B2D29;
+    --theme-surface-muted: #29211F;
+    --theme-text: #F3E4D8;
+    --theme-muted: #D0B9AF;
+    --theme-subtle: #B49A90;
+    --theme-border: #59433D;
+    --theme-input: #271F1D;
+    --theme-link: #E5A5A1;
+    --theme-primary: #D98583;
+    --theme-primary-hover: #C87578;
+    --theme-primary-text: #211514;
+    --theme-sidebar: #1C1716;
+    --theme-sidebar-text: #F3E4D8;
+    --theme-sidebar-muted: #D0B9AF;
+    --theme-sidebar-active: #6F4143;
+    --theme-positive-bg: #3D302A;
+    --theme-positive-text: #E8C2AE;
+    --theme-negative-bg: #442A29;
+    --theme-negative-text: #F0B7AE;
+    --theme-neutral-bg: #3A302C;
+    --theme-neutral-text: #D0B9AF;
+    --theme-warning-bg: #44372B;
+    --theme-warning-text: #E8CBA4;
+}
+
+.theme-toggle {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border: 1px solid var(--theme-border);
+    border-radius: 4px;
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+    border-color: var(--theme-link);
+    outline: 2px solid color-mix(in srgb, var(--theme-link) 30%, transparent);
+    outline-offset: 2px;
+}
+
+.theme-toggle-moon,
+.theme-toggle-sun {
+    font-size: 1.05rem;
+    line-height: 1;
+}
+
+.theme-toggle-sun,
+.theme-toggle-light-label {
+    display: none;
+}
+
+html[data-theme="dark"] .theme-toggle-moon,
+html[data-theme="dark"] .theme-toggle-dark-label {
+    display: none;
+}
+
+html[data-theme="dark"] .theme-toggle-sun,
+html[data-theme="dark"] .theme-toggle-light-label {
+    display: inline;
+}
+
+.theme-toggle-sidebar {
+    width: 100%;
+    justify-content: flex-start;
+    margin-top: 16px;
+    border-color: #45665a;
+    background: transparent;
+    color: #e8f0eb;
+}
+
+.theme-toggle-sidebar:hover,
+.theme-toggle-sidebar:focus-visible {
+    border-color: #8daf9b;
+    background: #285447;
+}
+
+.topbar-actions,
+.teacher-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.teacher-header-actions > span {
+    color: var(--theme-muted);
+    font-size: 0.9rem;
+}
+
+html[data-theme="dark"] body {
+    background: linear-gradient(140deg, #1b2620 0%, #202b25 56%, #19241f 100%);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .dashboard-page {
+    background: var(--theme-page);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] :is(.teacher-brand, .brand, .teacher-intro h1, .dashboard-content > h1, .dashboard-topbar h1, .section-heading h2, .dashboard-details h2, .summary-card > strong, .subject-card h3, .report-summary-card strong, .report-section-heading h2, .eligibility-summary-card strong, .eligibility-section-heading h2, .attendance-session-heading h2, .student-entry-section h2, .records-list-heading h2, .student-empty-state h3, .report-empty-state h3, .eligibility-empty-state h3) {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] :is(.topbar, .footer, .teacher-header, .teacher-footer, .dashboard-footer) {
+    border-color: var(--theme-border);
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] :is(.topbar-note, .intro, .teacher-intro > p:last-child, .teacher-footer > span, .form-caption, .demo-note, .dashboard-subtitle, .detail-label, .session-copy span, .section-heading p, .subject-count, .summary-card p, .summary-card small, .subject-teacher-note, .subject-stats span, .attendance-label span, .subject-overview p, .session-meta:not(span), .session-teacher, .cancelled-note, .attendance-selection-heading p, .roster-controls > p, .attendance-form-footer > span, .student-entry-section .section-heading p, .records-list-heading > div > p, .student-form-actions > span, .student-empty-state p, .report-filter-copy p, .report-section-heading p, .report-section-heading > span, .report-summary-label, .report-empty-state p, .report-note, .eligibility-filter-heading p, .eligibility-section-heading div > p:last-child, .eligibility-section-heading > span, .eligibility-empty-state p, .activity-empty-state) {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] :is(.teacher-eyebrow, .dashboard-kicker, .session-meta) {
+    color: #e2ad87;
+}
+
+html[data-theme="dark"] :is(.login-form, .dashboard-details, .summary-card, .subject-card, .activity-table-wrap, .student-entry-section, .student-list-section, .attendance-selection, .attendance-roster-section, .report-filter-section, .report-table-section, .report-summary-card, .eligibility-filter-section, .eligibility-table-section) {
+    border-color: var(--theme-border);
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    box-shadow: none;
+}
+
+html[data-theme="dark"] :is(.login-form input, .login-form select, .student-field input, .student-search input, .attendance-filter-field input, .attendance-filter-field select, .report-filter-form select, .month-filter-field input, .eligibility-filter-form select, .eligibility-search-field input) {
+    border-color: #506157;
+    background: var(--theme-input);
+    color: var(--theme-text);
+    color-scheme: dark;
+}
+
+html[data-theme="dark"] option {
+    background: var(--theme-input);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] :is(.login-form label, .student-field label, .attendance-filter-field label, .report-filter-copy label, .month-filter-field label, .eligibility-filter-heading label, .eligibility-search-field label) {
+    color: #d5dfd8;
+}
+
+html[data-theme="dark"] :is(.teacher-footer a, .dashboard-link, .subject-overview summary, .subject-card-actions a, .student-search a, .student-actions a, .back-link, .attendance-empty-link) {
+    color: var(--theme-link);
+}
+
+html[data-theme="dark"] :is(.login-form button:not(.password-visibility-toggle), .primary-button, .student-search button) {
+    background: var(--theme-primary);
+}
+
+html[data-theme="dark"] :is(.login-form button:not(.password-visibility-toggle):hover, .primary-button:hover, .student-search button:hover, .login-form button:not(.password-visibility-toggle):focus-visible, .primary-button:focus-visible, .student-search button:focus-visible) {
+    background: var(--theme-primary-hover);
+}
+
+html[data-theme="dark"] .dashboard-sidebar {
+    border-right: 1px solid #34463c;
+    background: #202d26;
+}
+
+html[data-theme="dark"] :is(.sidebar-link, .sidebar-subjects a, .brand-copy small, .account-summary small, .sidebar-icon, .sidebar-heading, .sidebar-tag) {
+    color: #c4d1c9;
+}
+
+html[data-theme="dark"] .sidebar-link-active {
+    background: #355846;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .sidebar-account {
+    border-color: #40564a;
+}
+
+html[data-theme="dark"] .sidebar-subjects a {
+    border-left-color: #526b5c;
+}
+
+html[data-theme="dark"] :is(.session-banner, .roster-controls, .activity-table th, .report-table th, .eligibility-table th, .attendance-form-footer, .report-note, .activity-empty-state) {
+    border-color: var(--theme-border);
+    background: var(--theme-surface-muted);
+}
+
+html[data-theme="dark"] :is(.session-banner, .roster-controls, .activity-table th, .report-table th, .eligibility-table th, .attendance-form-footer, .report-note) {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] :is(.subject-stats, .subject-overview, .subject-card-actions, .activity-table th, .activity-table td, .student-table th, .student-table td, .attendance-table th, .attendance-table td, .report-table th, .report-table td, .eligibility-table th, .eligibility-table td) {
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] :is(.activity-table td, .student-table td, .attendance-table td, .report-table td, .eligibility-table td) {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] :is(.activity-subject, .student-name-cell, .attendance-student-name, .report-student-name, .report-percentage, .eligibility-student-name, .eligibility-percentage) {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] :is(.subject-card-actions a, .bulk-status-button, .attendance-option) {
+    border-color: #506157;
+    background: var(--theme-surface-raised);
+    color: #d5e0d8;
+}
+
+html[data-theme="dark"] :is(.subject-card-actions a:hover, .bulk-status-button:hover, .bulk-status-button:focus-visible) {
+    border-color: #6d9b7c;
+    background: #304337;
+}
+
+html[data-theme="dark"] :is(.attendance-present:has(input:checked), .activity-status-conducted, .session-state-saved, .threshold-met, .status-eligible, .icon-green, .your-subject, .status) {
+    border-color: #4a7655;
+    background: var(--theme-positive-bg);
+    color: var(--theme-positive-text);
+}
+
+html[data-theme="dark"] :is(.attendance-absent:has(input:checked), .session-state-cancelled, .threshold-below, .status-not-eligible, .record-notice-error, .form-error) {
+    border-color: #805047;
+    background: var(--theme-negative-bg);
+    color: var(--theme-negative-text);
+}
+
+html[data-theme="dark"] :is(.session-state-new, .activity-status-cancelled, .threshold-none, .status-no-data, .icon-red, .icon-blue) {
+    background: var(--theme-neutral-bg);
+    color: var(--theme-neutral-text);
+}
+
+html[data-theme="dark"] :is(.demo-badge, .icon-orange) {
+    border-color: #71613c;
+    background: var(--theme-warning-bg);
+    color: var(--theme-warning-text);
+}
+
+html[data-theme="dark"] :is(.attendance-present:has(input:checked), .attendance-absent:has(input:checked)) {
+    border-width: 1px;
+}
+
+html[data-theme="dark"] :is(.activity-empty-state, .student-empty-state, .report-empty-state, .eligibility-empty-state) {
+    border-color: #506157;
+    background: var(--theme-surface-muted);
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] :is(.record-notice:not(.record-notice-error), .login-status) {
+    background: var(--theme-positive-bg);
+    color: var(--theme-positive-text);
+}
+
+html[data-theme="dark"] .share-section {
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .share-section h2 {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] :is(.share-url, .share-feedback) {
+    color: var(--theme-link);
+}
+
+html[data-theme="dark"] :is(.share-scope, .share-diagnostic),
+html[data-theme="dark"] .share-manual label {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] :is(.share-copy-button, .share-whatsapp-button) {
+    border-color: var(--theme-primary);
+    background: var(--theme-primary);
+    color: #ffffff;
+}
+
+html[data-theme="dark"] :is(.share-copy-button:hover, .share-copy-button:focus-visible, .share-whatsapp-button:hover, .share-whatsapp-button:focus-visible) {
+    border-color: var(--theme-primary-hover);
+    background: var(--theme-primary-hover);
+}
+
+html[data-theme="dark"] .share-manual input {
+    border-color: var(--theme-border);
+    background: var(--theme-input);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .share-select-button {
+    border-color: var(--theme-border);
+    background: transparent;
+    color: var(--theme-link);
+}
+
+html[data-theme="dark"] .share-select-button:hover,
+html[data-theme="dark"] .share-select-button:focus-visible {
+    background: var(--theme-primary-hover);
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .cancel-session-button,
+html[data-theme="dark"] .student-actions button {
+    color: var(--theme-negative-text);
+}
+
+.theme-confirm-dialog {
+    width: min(100% - 32px, 440px);
+    padding: 24px;
+    border: 1px solid var(--theme-border);
+    border-radius: 6px;
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    box-shadow: 0 24px 70px rgb(0 0 0 / 28%);
+}
+
+.theme-confirm-dialog::backdrop {
+    background: rgb(10 18 14 / 58%);
+}
+
+.theme-confirm-dialog h2 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.theme-confirm-dialog p {
+    margin: 12px 0 22px;
+    color: var(--theme-muted);
+    line-height: 1.55;
+}
+
+.theme-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.theme-confirm-actions button {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--theme-border);
+    border-radius: 4px;
+    background: var(--theme-surface-muted);
+    color: var(--theme-text);
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.theme-confirm-actions .theme-confirm-accept {
+    border-color: #9e4b3b;
+    background: #9e4b3b;
+    color: #ffffff;
+}
+
+@media (max-width: 600px) {
+    .theme-toggle {
+        min-height: 40px;
+        padding: 7px 9px;
+    }
+
+    .theme-toggle-sidebar {
+        margin-top: 12px;
+    }
+
+    .topbar-actions,
+    .teacher-header-actions {
+        gap: 8px;
+    }
+
+    .theme-confirm-dialog {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 420px) {
+    .topbar-actions > .topbar-note,
+    .teacher-header-actions > span {
+        display: none;
+    }
+}
+
+@media (max-width: 760px) {
+    .student-table th:last-child .visually-hidden {
+        top: 0;
+        left: 0;
+    }
+}
+
+body {
+    background: var(--theme-page);
+    color: var(--theme-text);
+}
+
+:is(.teacher-shell, .page, .dashboard-page) {
+    color: var(--theme-text);
+}
+
+.dashboard-page {
+    background: var(--theme-page);
+}
+
+:is(.teacher-header, .teacher-footer, .topbar, .footer, .dashboard-footer) {
+    border-color: var(--theme-border);
+    color: var(--theme-muted);
+}
+
+:is(.teacher-brand, .brand, .teacher-intro h1, .dashboard-content > h1, .dashboard-topbar h1, .section-heading h2, .dashboard-details h2, .summary-card > strong, .subject-card h3, .report-summary-card strong, .report-section-heading h2, .eligibility-summary-card strong, .eligibility-section-heading h2, .attendance-session-heading h2, .student-entry-section h2, .records-list-heading h2, .student-empty-state h3, .report-empty-state h3, .eligibility-empty-state h3) {
+    color: var(--theme-text);
+}
+
+:is(.topbar-note, .intro, .teacher-intro > p:last-child, .teacher-footer > span, .form-caption, .demo-note, .dashboard-subtitle, .detail-label, .session-copy span, .section-heading p, .subject-count, .summary-card p, .summary-card small, .subject-teacher-note, .subject-stats span, .attendance-label span, .subject-overview p, .session-meta, .session-teacher, .cancelled-note, .attendance-selection-heading p, .roster-controls > p, .attendance-form-footer > span, .student-entry-section .section-heading p, .records-list-heading > div > p, .student-form-actions > span, .student-empty-state p, .report-filter-copy p, .report-section-heading p, .report-section-heading > span, .report-summary-label, .report-empty-state p, .report-note, .eligibility-filter-heading p, .eligibility-section-heading div > p:last-child, .eligibility-section-heading > span, .eligibility-empty-state p, .activity-empty-state, .share-scope, .share-diagnostic) {
+    color: var(--theme-muted);
+}
+
+:is(.teacher-eyebrow, .dashboard-kicker, .session-meta, .eyebrow, .session-status, .attendance-label strong) {
+    color: var(--theme-link);
+}
+
+:is(.subject-mark, .empty-state-mark) {
+    color: var(--theme-muted);
+}
+
+:is(.login-form, .dashboard-details, .summary-card, .subject-card, .activity-table-wrap, .student-entry-section, .student-list-section, .attendance-selection, .attendance-roster-section, .report-filter-section, .report-table-section, .report-summary-card, .eligibility-filter-section, .eligibility-table-section) {
+    border-color: var(--theme-border);
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    box-shadow: none;
+}
+
+:is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    border-color: var(--theme-border);
+    background: var(--theme-input);
+    color: var(--theme-text);
+    color-scheme: light;
+}
+
+:is(input, select, textarea):focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--theme-primary) 28%, transparent);
+    border-color: var(--theme-primary-hover);
+}
+
+option {
+    background: var(--theme-input);
+    color: var(--theme-text);
+}
+
+:is(.login-form label, .student-field label, .attendance-filter-field label, .report-filter-copy label, .month-filter-field label, .eligibility-filter-heading label, .eligibility-search-field label) {
+    color: var(--theme-text);
+}
+
+:is(.teacher-footer a, .dashboard-link, .subject-overview summary, .subject-card-actions a, .student-search a, .student-actions a, .back-link, .attendance-empty-link, .share-url, .share-feedback) {
+    color: var(--theme-link);
+}
+
+:is(.login-form button:not(.password-visibility-toggle), .primary-button, .student-search button, .open-session-button, .attendance-form-footer .primary-button, .share-copy-button, .share-whatsapp-button, .share-select-button, .login-link) {
+    border-color: var(--theme-primary);
+    background: var(--theme-primary);
+    color: var(--theme-primary-text);
+}
+
+:is(.login-form button:not(.password-visibility-toggle):hover, .primary-button:hover, .student-search button:hover, .open-session-button:hover, .attendance-form-footer .primary-button:hover, .share-copy-button:hover, .share-whatsapp-button:hover, .share-select-button:hover, .login-link:hover, .login-form button:not(.password-visibility-toggle):focus-visible, .primary-button:focus-visible, .student-search button:focus-visible, .open-session-button:focus-visible, .attendance-form-footer .primary-button:focus-visible, .share-copy-button:focus-visible, .share-whatsapp-button:focus-visible, .share-select-button:focus-visible, .login-link:focus-visible) {
+    border-color: var(--theme-primary-hover);
+    background: var(--theme-primary-hover);
+    color: var(--theme-primary-text);
+}
+
+.dashboard-sidebar {
+    border-color: var(--theme-sidebar);
+    background: var(--theme-sidebar);
+    color: var(--theme-sidebar-text);
+}
+
+:is(.sidebar-link, .sidebar-subjects a, .brand-copy small, .account-summary small, .sidebar-icon, .sidebar-heading, .sidebar-tag, .logout-button) {
+    color: var(--theme-sidebar-muted);
+}
+
+.dashboard-sidebar .sidebar-link-active {
+    background: var(--theme-sidebar-active);
+    color: var(--theme-primary-text);
+}
+
+:is(.sidebar-subjects a:hover, .sidebar-subjects a:focus-visible) {
+    color: var(--theme-sidebar-text);
+}
+
+.sidebar-link-active .sidebar-icon {
+    color: var(--theme-primary-text);
+}
+
+:is(.sidebar-account, .sidebar-subjects a) {
+    border-color: var(--theme-border);
+}
+
+:is(.sidebar-subjects a:hover, .sidebar-subjects a:focus-visible, .logout-button:hover, .logout-button:focus-visible) {
+    background: color-mix(in srgb, var(--theme-sidebar-active) 35%, var(--theme-sidebar));
+}
+
+.brand-mark {
+    background: var(--theme-primary);
+    color: var(--theme-primary-text);
+}
+
+:is(.session-banner, .roster-controls, .activity-table th, .report-table th, .eligibility-table th, .attendance-form-footer, .report-note, .activity-empty-state, .student-empty-state, .report-empty-state, .eligibility-empty-state) {
+    border-color: var(--theme-border);
+    background: var(--theme-surface-muted);
+    color: var(--theme-muted);
+}
+
+:is(.session-icon, .icon-green, .attendance-track span) {
+    background: var(--theme-primary);
+    color: var(--theme-primary-text);
+}
+
+.attendance-track {
+    background: var(--theme-border);
+}
+
+.attendance-option input {
+    accent-color: var(--theme-primary);
+}
+
+:is(.subject-stats, .subject-overview, .subject-card-actions, .activity-table th, .activity-table td, .student-table th, .student-table td, .attendance-table th, .attendance-table td, .report-table th, .report-table td, .eligibility-table th, .eligibility-table td) {
+    border-color: var(--theme-border);
+}
+
+:is(.activity-table td, .student-table td, .attendance-table td, .report-table td, .eligibility-table td) {
+    color: var(--theme-muted);
+}
+
+:is(.activity-subject, .student-name-cell, .attendance-student-name, .report-student-name, .report-percentage, .eligibility-student-name, .eligibility-percentage) {
+    color: var(--theme-text) !important;
+}
+
+:is(.subject-card-actions a, .bulk-status-button, .attendance-option) {
+    border-color: var(--theme-border);
+    background: var(--theme-surface-raised);
+    color: var(--theme-text);
+}
+
+:is(.subject-card-actions a:hover, .bulk-status-button:hover, .bulk-status-button:focus-visible) {
+    border-color: var(--theme-primary-hover);
+    background: var(--theme-surface-muted);
+}
+
+:is(.attendance-present:has(input:checked), .activity-status-conducted, .session-state-saved, .threshold-met, .status-eligible, .icon-green, .your-subject, .status, .record-notice:not(.record-notice-error), .login-status) {
+    border-color: var(--theme-border);
+    background: var(--theme-positive-bg);
+    color: var(--theme-positive-text);
+}
+
+:is(.attendance-absent:has(input:checked), .session-state-cancelled, .threshold-below, .status-not-eligible, .record-notice-error, .form-error) {
+    border-color: var(--theme-negative-text);
+    background: var(--theme-negative-bg);
+    color: var(--theme-negative-text);
+}
+
+:is(.session-state-new, .activity-status-cancelled, .threshold-none, .status-no-data, .icon-red, .icon-blue) {
+    background: var(--theme-neutral-bg);
+    color: var(--theme-neutral-text);
+}
+
+:is(.demo-badge, .icon-orange) {
+    border-color: var(--theme-border);
+    background: var(--theme-warning-bg);
+    color: var(--theme-warning-text);
+}
+
+:is(.theme-toggle, .theme-confirm-actions button) {
+    border-color: var(--theme-border);
+    background: var(--theme-surface);
+    color: var(--theme-text);
+}
+
+.theme-toggle-sidebar {
+    border-color: var(--theme-border);
+    background: transparent;
+    color: var(--theme-sidebar-text);
+}
+
+.theme-toggle-sidebar:hover,
+.theme-toggle-sidebar:focus-visible {
+    border-color: var(--theme-primary);
+    background: color-mix(in srgb, var(--theme-sidebar-active) 35%, var(--theme-sidebar));
+}
+
+.theme-confirm-actions .theme-confirm-accept {
+    border-color: var(--theme-primary);
+    background: var(--theme-primary);
+    color: var(--theme-primary-text);
+}
+
+html[data-theme="dark"] :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+    background: linear-gradient(140deg, #211B19 0%, #302522 56%, #211B19 100%);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .dashboard-page {
+    background: var(--theme-page);
+}
+
+html[data-theme="dark"] .dashboard-sidebar {
+    border-right-color: var(--theme-border);
+    background: var(--theme-sidebar);
+}
+
+html[data-theme="dark"] :is(.sidebar-link, .sidebar-subjects a, .brand-copy small, .account-summary small, .sidebar-icon, .sidebar-heading, .sidebar-tag, .logout-button) {
+    color: var(--theme-sidebar-muted);
+}
+
+html[data-theme="dark"] .sidebar-link-active {
+    background: var(--theme-sidebar-active);
+    color: var(--theme-sidebar-text);
+}
+
+html[data-theme="dark"] .sidebar-link-active .sidebar-icon {
+    color: var(--theme-sidebar-text);
+}
+
+html[data-theme="dark"] .sidebar-subjects a {
+    border-left-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .sidebar-subjects a:hover,
+html[data-theme="dark"] .sidebar-subjects a:focus-visible {
+    color: var(--theme-sidebar-text);
+}
+
+html[data-theme="dark"] .sidebar-account {
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] :is(.record-notice:not(.record-notice-error), .login-status) {
+    background: var(--theme-positive-bg);
+    color: var(--theme-positive-text);
+}
+
+html[data-theme="dark"] .share-select-button {
+    border-color: var(--theme-border);
+    background: transparent;
+    color: var(--theme-link);
+}
+
+html[data-theme="dark"] .share-select-button:hover,
+html[data-theme="dark"] .share-select-button:focus-visible {
+    background: var(--theme-primary-hover);
+    color: var(--theme-primary-text);
+}
+
+html[data-theme="dark"] :is(.share-copy-button, .share-whatsapp-button, .share-select-button, .login-link) {
+    color: var(--theme-primary-text);
+}
+
+html[data-theme="dark"] :is(.login-form input, .login-form select, .student-field input, .student-search input, .attendance-filter-field input, .attendance-filter-field select, .report-filter-form select, .month-filter-field input, .eligibility-filter-form select, .eligibility-search-field input) {
+    border-color: var(--theme-border);
+    background: var(--theme-input);
+    color: var(--theme-text);
+    color-scheme: dark;
+}
+
+html[data-theme="dark"] :is(.login-form input, .login-form select, .student-field input, .student-search input, .attendance-filter-field input, .attendance-filter-field select, .report-filter-form select, .month-filter-field input, .eligibility-filter-form select, .eligibility-search-field input):focus {
+    outline-color: color-mix(in srgb, var(--theme-primary) 38%, transparent);
+    border-color: var(--theme-primary);
+}
+
+html[data-theme="dark"] :is(.login-form label, .student-field label, .attendance-filter-field label, .report-filter-copy label, .month-filter-field label, .eligibility-filter-heading label, .eligibility-search-field label) {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] :is(.subject-card-actions a, .bulk-status-button, .attendance-option) {
+    border-color: var(--theme-border);
+    background: var(--theme-surface-raised);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] :is(.subject-card-actions a:hover, .bulk-status-button:hover, .bulk-status-button:focus-visible) {
+    border-color: var(--theme-primary-hover);
+    background: var(--theme-surface-muted);
+}
+
+html[data-theme="dark"] :is(.attendance-present:has(input:checked), .activity-status-conducted, .session-state-saved, .threshold-met, .status-eligible, .icon-green, .your-subject, .status) {
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] :is(.attendance-absent:has(input:checked), .session-state-cancelled, .threshold-below, .status-not-eligible, .record-notice-error, .form-error) {
+    border-color: var(--theme-negative-text);
+}
+
+html[data-theme="dark"] :is(.activity-empty-state, .student-empty-state, .report-empty-state, .eligibility-empty-state) {
+    border-color: var(--theme-border);
+    background: var(--theme-surface-muted);
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] :is(.teacher-eyebrow, .dashboard-kicker, .session-meta, .session-status, .attendance-label strong, .subject-overview summary) {
+    color: var(--theme-link);
+}
+
+.password-toggle-field {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.password-toggle-field > input {
+    width: 100%;
+    padding-right: 42px;
+    box-sizing: border-box;
+}
+
+button.password-visibility-toggle,
+.password-toggle-field > button.password-visibility-toggle,
+.password-visibility-toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+    min-height: 0;
+    max-height: 32px;
+    min-width: 0;
+    max-width: 32px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--theme-muted);
+    box-shadow: none;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    line-height: 1;
+    box-sizing: border-box;
+    z-index: 2;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+button.password-visibility-toggle:hover,
+.password-toggle-field > button.password-visibility-toggle:hover,
+.password-visibility-toggle:hover {
+    background: var(--theme-surface-raised);
+    color: var(--theme-text);
+    border: 0;
+    box-shadow: none;
+}
+
+button.password-visibility-toggle:focus-visible,
+.password-toggle-field > button.password-visibility-toggle:focus-visible,
+.password-visibility-toggle:focus-visible {
+    outline: 2px solid var(--theme-primary-hover);
+    outline-offset: 1px;
+    background: var(--theme-surface-raised);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] button.password-visibility-toggle,
+html[data-theme="dark"] .password-toggle-field > button.password-visibility-toggle {
+    background: transparent;
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] button.password-visibility-toggle:hover,
+html[data-theme="dark"] button.password-visibility-toggle:focus-visible,
+html[data-theme="dark"] .password-toggle-field > button.password-visibility-toggle:hover,
+html[data-theme="dark"] .password-toggle-field > button.password-visibility-toggle:focus-visible {
+    background: var(--theme-surface-raised);
+    color: var(--theme-text);
+}
+
+.password-visibility-toggle svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    stroke: currentColor;
+    pointer-events: none;
+}
+
+.password-toggle-eye-off,
+.password-visibility-toggle[aria-pressed="true"] .password-toggle-eye {
+    display: none;
+}
+
+.password-visibility-toggle[aria-pressed="true"] .password-toggle-eye-off {
+    display: block;
+}

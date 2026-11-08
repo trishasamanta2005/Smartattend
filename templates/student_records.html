@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Records | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">
+    {% include "_theme_assets.html" %}
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-layout">
+        {% include "_teacher_sidebar.html" %}
+
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-kicker">Shared student database</p>
+                    <h1 id="records-title">Student records</h1>
+                    <p class="dashboard-subtitle">One student roster shared by all five subjects.</p>
+                </div>
+                <span class="demo-badge"><span aria-hidden="true"></span>SQLite records</span>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                <p class="record-notice record-notice-{{ category }}" role="status">{{ message }}</p>
+                {% endfor %}
+            {% endwith %}
+
+            {% if error %}
+            <p class="record-notice record-notice-error" role="alert">{{ error }}</p>
+            {% endif %}
+
+            <section class="student-entry-section" aria-labelledby="add-student-title">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="add-student-title">Add student</h2>
+                        <p>Register each student once for the shared roster.</p>
+                    </div>
+                </div>
+                <form class="student-form" method="post" action="{{ url_for('student_records') }}">
+                    <div class="student-form-grid">
+                        <div class="student-field student-field-wide">
+                            <label for="full_name">Full name</label>
+                            <input id="full_name" name="full_name" type="text" maxlength="120" value="{{ student_data.full_name }}" autocomplete="name" required>
+                        </div>
+                        <div class="student-field">
+                            <label for="registration_number">Registration number</label>
+                            <input id="registration_number" name="registration_number" type="text" maxlength="50" value="{{ student_data.registration_number }}" required>
+                        </div>
+                        <div class="student-field">
+                            <label for="roll_number">Roll number</label>
+                            <input id="roll_number" name="roll_number" type="text" maxlength="30" value="{{ student_data.roll_number }}" required>
+                        </div>
+                        <div class="student-field">
+                            <label for="class_name">Class</label>
+                            <input id="class_name" name="class_name" type="text" maxlength="50" value="{{ student_data.class_name }}" required>
+                        </div>
+                        <div class="student-field">
+                            <label for="section">Section</label>
+                            <input id="section" name="section" type="text" maxlength="30" value="{{ student_data.section }}" required>
+                        </div>
+                    </div>
+                    <div class="student-form-actions">
+                        <span>Registration numbers must be unique across all subjects.</span>
+                        <button class="primary-button" type="submit">Add student</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="student-list-section" aria-labelledby="student-list-title">
+                <div class="records-list-heading">
+                    <div>
+                        <h2 id="student-list-title">Registered students</h2>
+                        <p>{{ students|length }} record{% if students|length != 1 %}s{% endif %}{% if search_term %} matching "{{ search_term }}"{% endif %}</p>
+                    </div>
+                    <form class="student-search" method="get" action="{{ url_for('student_records') }}" role="search">
+                        <label class="visually-hidden" for="student-search-input">Search name, registration number, or roll number</label>
+                        <input id="student-search-input" name="search" type="search" value="{{ search_term }}" placeholder="Search students...">
+                        <button type="submit">Search</button>
+                        {% if search_term %}<a href="{{ url_for('student_records') }}">Clear</a>{% endif %}
+                    </form>
+                </div>
+
+                {% if students %}
+                <div class="student-table-wrap">
+                    <table class="student-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Student</th>
+                                <th scope="col">Registration no.</th>
+                                <th scope="col">Roll no.</th>
+                                <th scope="col">Class</th>
+                                <th scope="col">Section</th>
+                                <th scope="col">Registered</th>
+                                <th scope="col"><span class="visually-hidden">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td class="student-name-cell">{{ student.full_name }}</td>
+                                <td>{{ student.registration_number }}</td>
+                                <td>{{ student.roll_number }}</td>
+                                <td>{{ student.class_name }}</td>
+                                <td>{{ student.section }}</td>
+                                <td>{{ student.registered_at }}</td>
+                                <td>
+                                    <div class="student-actions">
+                                        <a href="{{ url_for('edit_student', student_id=student.id) }}">Edit</a>
+                                        <form action="{{ url_for('delete_student', student_id=student.id) }}" method="post" data-theme-confirm="Delete this student record? This action cannot be undone.">
+                                            <button type="submit">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="student-empty-state">
+                    <span class="empty-state-mark" aria-hidden="true">&#9783;</span>
+                    <h3>{% if search_term %}No matching students{% else %}No students registered yet{% endif %}</h3>
+                    <p>{% if search_term %}Try another name, registration number, or roll number.{% else %}Add a student above to start the shared roster.{% endif %}</p>
+                </div>
+                {% endif %}
+            </section>
+
+            <footer class="dashboard-footer">Student records are shared by all five subject teachers and stored in one SQLite database.</footer>
+        </main>
+    </div>
+</body>
+</html>

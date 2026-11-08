@@ -1,0 +1,12 @@
+<script>
+    (function () {
+        var theme = "light";
+        try {
+            theme = localStorage.getItem("smartattend-theme") === "dark" ? "dark" : "light";
+        } catch (error) {}
+        document.documentElement.dataset.theme = theme;
+    })();
+</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+<script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/password-toggle.js') }}" defer></script>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Attendance Management | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">
+    {% include "_theme_assets.html" %}
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-layout">
+        {% include "_teacher_sidebar.html" %}
+
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-kicker">Daily register</p>
+                    <h1 id="attendance-title">Attendance management</h1>
+                    <p class="dashboard-subtitle">Record or update attendance for your assigned subject.</p>
+                </div>
+                <span class="demo-badge"><span aria-hidden="true"></span>{{ subject }}</span>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                <p class="record-notice record-notice-{{ category }}" role="status">{{ message }}</p>
+                {% endfor %}
+            {% endwith %}
+
+            {% if error %}
+            <p class="record-notice record-notice-error" role="alert">{{ error }}</p>
+            {% endif %}
+
+            <section class="attendance-selection" aria-labelledby="selection-title">
+                <div class="attendance-selection-heading">
+                    <div>
+                        <h2 id="selection-title">Choose class session</h2>
+                        <p>All five subjects are listed; this login can mark only its assigned subject.</p>
+                    </div>
+                </div>
+                <form class="attendance-filter" method="get" action="{{ url_for('attendance_management') }}">
+                    <div class="attendance-filter-field">
+                        <label for="subject">Subject</label>
+                        <select id="subject" name="subject" required>
+                            {% for subject_name in subject_names %}
+                            <option value="{{ subject_name }}" {% if subject_name == subject %}selected{% else %}disabled{% endif %}>
+                                {{ subject_name }}{% if subject_name != subject %} (not assigned){% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="attendance-filter-field">
+                        <label for="attendance_date">Attendance date</label>
+                        <input id="attendance_date" name="attendance_date" type="date" value="{{ attendance_date }}" max="{{ today }}" required>
+                    </div>
+                    <div class="attendance-filter-field period-field">
+                        <label for="period">Period</label>
+                        <input id="period" name="period" type="number" min="1" step="1" value="{{ period }}" required>
+                    </div>
+                    <button class="primary-button open-session-button" type="submit">Open session</button>
+                </form>
+            </section>
+
+            <section class="attendance-roster-section" aria-labelledby="roster-title">
+                <div class="attendance-session-heading">
+                    <div>
+                        <p class="session-meta">{{ attendance_date }} <span aria-hidden="true">&middot;</span> Period {{ period }}</p>
+                        <h2 id="roster-title">{{ subject }}</h2>
+                    </div>
+                    {% if attendance_session %}
+                        {% if attendance_session.status == 'cancelled' %}
+                        <span class="session-state session-state-cancelled">Cancelled class</span>
+                        {% else %}
+                        <span class="session-state session-state-saved">Saved session</span>
+                        {% endif %}
+                    {% else %}
+                    <span class="session-state session-state-new">New session</span>
+                    {% endif %}
+                </div>
+
+                {% if attendance_session and attendance_session.status == 'cancelled' %}
+                <p class="cancelled-note">This class is cancelled and excluded from attendance calculations. Saving attendance will restore it as a conducted class.</p>
+                {% elif attendance_session %}
+                <p class="session-teacher">Recorded by {{ attendance_session.teacher_name }} for {{ attendance_session.teacher_subject }}.</p>
+                {% else %}
+                <p class="session-teacher">Teacher: {{ teacher_name }}. Unsaved sessions do not count as classes.</p>
+                {% endif %}
+
+                {% if students %}
+                <form id="attendance-marking-form" method="post" action="{{ url_for('save_attendance') }}">
+                    <input type="hidden" name="subject" value="{{ subject }}">
+                    <input type="hidden" name="attendance_date" value="{{ attendance_date }}">
+                    <input type="hidden" name="period" value="{{ period }}">
+
+                    <div class="roster-controls">
+                        <p>Mark each student present or absent. Use a class-wide option, then make individual corrections.</p>
+                        <div class="mark-all-controls" aria-label="Mark attendance for all students">
+                            <button type="button" class="bulk-status-button" data-mark-all="present">Mark all present</button>
+                            <button type="button" class="bulk-status-button" data-mark-all="absent">Mark all absent</button>
+                        </div>
+                    </div>
+
+                    <div class="attendance-table-wrap">
+                        <table class="attendance-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Student</th>
+                                    <th scope="col">Registration no.</th>
+                                    <th scope="col">Roll no.</th>
+                                    <th scope="col">Attendance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in students %}
+                                <tr>
+                                    <td class="attendance-student-name">{{ student.full_name }}</td>
+                                    <td>{{ student.registration_number }}</td>
+                                    <td>{{ student.roll_number }}</td>
+                                    <td>
+                                        <div class="attendance-options" role="group" aria-label="Attendance for {{ student.full_name }}">
+                                            <label class="attendance-option attendance-present">
+                                                <input type="radio" name="attendance_{{ student.id }}" value="present" data-attendance-status="present" {% if attendance_statuses.get(student.id) == 'present' %}checked{% endif %} required>
+                                                <span>Present</span>
+                                            </label>
+                                            <label class="attendance-option attendance-absent">
+                                                <input type="radio" name="attendance_{{ student.id }}" value="absent" data-attendance-status="absent" {% if attendance_statuses.get(student.id) == 'absent' %}checked{% endif %} required>
+                                                <span>Absent</span>
+                                            </label>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="attendance-form-footer">
+                        <span>{{ students|length }} student{% if students|length != 1 %}s{% endif %} in the shared roster</span>
+                        <button class="primary-button" type="submit">
+                            {% if attendance_session and attendance_session.status == 'cancelled' %}Restore class and save attendance{% else %}Save attendance{% endif %}
+                        </button>
+                    </div>
+                </form>
+                {% else %}
+                <div class="student-empty-state attendance-empty-state">
+                    <span class="empty-state-mark" aria-hidden="true">&#9783;</span>
+                    <h3>No students in the shared roster</h3>
+                    <p>Register students before marking attendance for a class.</p>
+                    <a class="attendance-empty-link" href="{{ url_for('student_records') }}">Open student records</a>
+                </div>
+                {% endif %}
+
+                {% if attendance_session and attendance_session.status == 'conducted' %}
+                <form class="cancel-session-form" method="post" action="{{ url_for('cancel_attendance_session', attendance_session_id=attendance_session.id) }}" data-theme-confirm="Cancel this class? It will be excluded from attendance calculations.">
+                    <button class="cancel-session-button" type="submit">Cancel this class session</button>
+                </form>
+                {% endif %}
+                {% if attendance_session %}
+                <form class="cancel-session-form" method="post" action="{{ url_for('delete_attendance_session', attendance_session_id=attendance_session.id) }}" data-theme-confirm="Are you sure you want to permanently delete this attendance session? All attendance records associated with this session will also be removed.">
+                    <button class="cancel-session-button" type="submit">Delete Attendance Session</button>
+                </form>
+                {% endif %}
+            </section>
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/attendance.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Exam Eligibility | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">
+    {% include "_theme_assets.html" %}
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-layout">
+        {% include "_teacher_sidebar.html" %}
+
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-kicker">Attendance threshold</p>
+                    <h1 id="eligibility-title">Exam eligibility</h1>
+                    <p class="dashboard-subtitle">Review each student's attendance status for a subject.</p>
+                </div>
+                <span class="demo-badge"><span aria-hidden="true"></span>75% requirement</span>
+            </header>
+
+            {% if error %}
+            <p class="record-notice record-notice-error" role="alert">{{ error }}</p>
+            {% endif %}
+
+            <section class="eligibility-filter-section" aria-labelledby="eligibility-filter-title">
+                <form class="eligibility-filter-form" method="get" action="{{ url_for('exam_eligibility') }}">
+                    <div class="eligibility-filter-heading">
+                        <label for="eligibility-subject">Subject</label>
+                        <p id="eligibility-filter-title">Reports are available for all five subjects.</p>
+                    </div>
+                    <select id="eligibility-subject" name="subject" required>
+                        {% for subject_name in subject_names %}
+                        <option value="{{ subject_name }}" {% if subject_name == subject %}selected{% endif %}>{{ subject_name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="eligibility-search-field">
+                        <label for="eligibility-search">Find a student</label>
+                        <input id="eligibility-search" name="search" type="search" value="{{ search_term }}" placeholder="Name, registration or roll number">
+                    </div>
+                    <button class="primary-button" type="submit">View eligibility</button>
+                </form>
+            </section>
+
+            <section class="eligibility-summary-grid" aria-label="Eligibility summary for {{ subject }}">
+                <article class="eligibility-summary-card">
+                    <span class="eligibility-summary-dot dot-total" aria-hidden="true"></span>
+                    <span>Total registered students</span>
+                    <strong>{{ summary.total_students }}</strong>
+                </article>
+                <article class="eligibility-summary-card">
+                    <span class="eligibility-summary-dot dot-eligible" aria-hidden="true"></span>
+                    <span>Eligible students</span>
+                    <strong>{{ summary.eligible_students }}</strong>
+                </article>
+                <article class="eligibility-summary-card">
+                    <span class="eligibility-summary-dot dot-not-eligible" aria-hidden="true"></span>
+                    <span>Not eligible students</span>
+                    <strong>{{ summary.not_eligible_students }}</strong>
+                </article>
+                <article class="eligibility-summary-card">
+                    <span class="eligibility-summary-dot dot-no-data" aria-hidden="true"></span>
+                    <span>No attendance data</span>
+                    <strong>{{ summary.no_attendance_data }}</strong>
+                </article>
+            </section>
+
+            <section class="eligibility-table-section" aria-labelledby="eligibility-student-title">
+                <div class="eligibility-section-heading">
+                    <div>
+                        <p class="session-meta">{{ subject }}</p>
+                        <h2 id="eligibility-student-title">Student eligibility</h2>
+                        <p>Attendance is calculated from conducted sessions in this subject only.</p>
+                    </div>
+                    <span>{{ conducted_classes }} conducted class{% if conducted_classes != 1 %}es{% endif %}</span>
+                </div>
+
+                {% if students %}
+                <div class="eligibility-table-wrap">
+                    <table class="eligibility-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Student full name</th>
+                                <th scope="col">Registration no.</th>
+                                <th scope="col">Roll no.</th>
+                                <th scope="col">Classes conducted</th>
+                                <th scope="col">Classes attended</th>
+                                <th scope="col">Classes absent</th>
+                                <th scope="col">Attendance</th>
+                                <th scope="col">Eligibility</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td class="eligibility-student-name">{{ student.full_name }}</td>
+                                <td>{{ student.registration_number }}</td>
+                                <td>{{ student.roll_number }}</td>
+                                <td>{{ conducted_classes }}</td>
+                                <td>{{ student.classes_attended }}</td>
+                                <td>{{ student.classes_absent }}</td>
+                                {% if student.attendance_percentage is not none %}
+                                <td class="eligibility-percentage">{{ "%.2f"|format(student.attendance_percentage) }}%</td>
+                                {% else %}
+                                <td class="eligibility-no-data">No data</td>
+                                {% endif %}
+                                <td>
+                                    {% if student.eligibility_status == 'Eligible' %}
+                                    <span class="eligibility-status status-eligible">Eligible</span>
+                                    {% elif student.eligibility_status == 'Not Eligible' %}
+                                    <span class="eligibility-status status-not-eligible">Not Eligible</span>
+                                    {% else %}
+                                    <span class="eligibility-status status-no-data">No Attendance Data</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="eligibility-empty-state">
+                    <h3>{% if search_term %}No students match your search{% else %}No students registered{% endif %}</h3>
+                    <p>{% if search_term %}Try a different name, registration number or roll number.{% else %}Registered students will appear here for this subject.{% endif %}</p>
+                </div>
+                {% endif %}
+            </section>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Teacher Login | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">
+    {% include "_theme_assets.html" %}
+</head>
+<body class="teacher-page">
+    <main class="teacher-shell">
+        <header class="teacher-header">
+            <a class="teacher-brand" href="{{ url_for('home') }}">SmartAttend</a>
+            <div class="teacher-header-actions">
+                <span>Student Attendance Management System</span>
+                {% set sidebar = false %}{% include "_theme_toggle.html" %}
+            </div>
+        </header>
+
+        <section class="teacher-content" aria-labelledby="login-title">
+            <div class="teacher-intro">
+                <p class="teacher-eyebrow">Teacher portal</p>
+                <h1 id="login-title">Good attendance starts here.</h1>
+                <p>Sign in with your individual teacher account to continue.</p>
+            </div>
+
+            <form class="login-form" method="post" action="{{ url_for('teacher_login') }}">
+                <h2>Teacher login</h2>
+                <p class="form-caption">Sign in to your class workspace</p>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                {% if error %}
+                <p class="form-error" role="alert">{{ error }}</p>
+                {% endif %}
+
+                <label for="teacher_id">Teacher ID or username</label>
+                <input id="teacher_id" name="teacher_id" autocomplete="username" required>
+
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+                <button type="submit">Continue to dashboard</button>
+                <p class="demo-note">Teacher accounts are created and managed by an administrator.</p>
+            </form>
+        </section>
+
+        <footer class="teacher-footer">
+            <a href="{{ url_for('home') }}">Back to home</a>
+            <span>SmartAttend &ndash; Student Attendance Management System</span>
+        </footer>
+    </main>
+</body>
+</html>

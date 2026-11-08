@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Student | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">
+    {% include "_theme_assets.html" %}
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-layout">
+        {% include "_teacher_sidebar.html" %}
+
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-kicker">Shared student database</p>
+                    <h1 id="edit-student-title">Edit student</h1>
+                    <p class="dashboard-subtitle">Changes are shared across all five subjects.</p>
+                </div>
+                <a class="back-link" href="{{ url_for('student_records') }}">Back to student records</a>
+            </header>
+
+            {% if error %}
+            <p class="record-notice record-notice-error" role="alert">{{ error }}</p>
+            {% endif %}
+
+            <section class="student-entry-section" aria-labelledby="edit-student-title">
+                <form class="student-form" method="post" action="{{ url_for('edit_student', student_id=student_id) }}">
+                    <div class="student-form-grid">
+                        <div class="student-field student-field-wide">
+                            <label for="full_name">Full name</label>
+                            <input id="full_name" name="full_name" type="text" maxlength="120" value="{{ student.full_name }}" autocomplete="name" required>
+                        </div>
+                        <div class="student-field">
+                            <label for="registration_number">Registration number</label>
+                            <input id="registration_number" name="registration_number" type="text" maxlength="50" value="{{ student.registration_number }}" required>
+                        </div>
+                        <div class="student-field">
+                            <label for="roll_number">Roll number</label>
+                            <input id="roll_number" name="roll_number" type="text" maxlength="30" value="{{ student.roll_number }}" required>
+                        </div>
+                        <div class="student-field">
+                            <label for="class_name">Class</label>
+                            <input id="class_name" name="class_name" type="text" maxlength="50" value="{{ student.class_name }}" required>
+                        </div>
+                        <div class="student-field">
+                            <label for="section">Section</label>
+                            <input id="section" name="section" type="text" maxlength="30" value="{{ student.section }}" required>
+                        </div>
+                    </div>
+                    <div class="student-form-actions">
+                        <span>Registration numbers must be unique across all subjects.</span>
+                        <button class="primary-button" type="submit">Save changes</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

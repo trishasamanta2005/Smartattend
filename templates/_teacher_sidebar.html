@@ -1,0 +1,54 @@
+<aside class="dashboard-sidebar">
+    <a class="sidebar-brand" href="{{ url_for('home') }}">
+        <span class="brand-mark" aria-hidden="true">SA</span>
+        <span class="brand-copy"><strong>SmartAttend</strong><small>Teacher workspace</small></span>
+    </a>
+    {% set sidebar = true %}{% include "_theme_toggle.html" %}
+
+    <nav class="sidebar-navigation" aria-label="Dashboard navigation">
+        <p class="sidebar-heading">Workspace</p>
+        <a class="sidebar-link{% if active_page == 'dashboard' %} sidebar-link-active{% endif %}" href="{{ url_for('dashboard') }}">
+            <span class="sidebar-icon" aria-hidden="true">&#9638;</span>Dashboard
+        </a>
+
+        <p class="sidebar-heading subject-heading">Subjects</p>
+        <ul class="sidebar-subjects">
+            {% for subject_name in subject_names %}
+            <li><a href="{{ url_for('dashboard') }}#subject-{{ loop.index }}">{{ subject_name }}</a></li>
+            {% endfor %}
+        </ul>
+
+        <p class="sidebar-heading tools-heading">Attendance tools</p>
+        <a class="sidebar-link{% if active_page == 'attendance' %} sidebar-link-active{% endif %}" href="{{ url_for('attendance_management') }}">
+            <span class="sidebar-icon" aria-hidden="true">&#10003;</span>Attendance Management
+        </a>
+        <a class="sidebar-link{% if active_page == 'students' %} sidebar-link-active{% endif %}" href="{{ url_for('student_records') }}">
+            <span class="sidebar-icon" aria-hidden="true">&#9635;</span>Student Records
+        </a>
+        <a class="sidebar-link{% if active_page == 'reports' %} sidebar-link-active{% endif %}" href="{{ url_for('attendance_reports') }}">
+            <span class="sidebar-icon" aria-hidden="true">&#9633;</span>Attendance Reports
+        </a>
+        <a class="sidebar-link{% if active_page == 'monthly-reports' %} sidebar-link-active{% endif %}" href="{{ url_for('monthly_reports') }}">
+            <span class="sidebar-icon" aria-hidden="true">&#9636;</span>Monthly Reports
+        </a>
+        <a class="sidebar-link{% if active_page == 'eligibility' %} sidebar-link-active{% endif %}" href="{{ url_for('exam_eligibility') }}">
+            <span class="sidebar-icon" aria-hidden="true">&#10003;</span>Exam Eligibility
+        </a>
+        <a class="sidebar-link{% if active_page == 'correction-history' %} sidebar-link-active{% endif %}" href="{{ url_for('attendance_correction_history') }}">
+            <span class="sidebar-icon" aria-hidden="true">&#8634;</span>Attendance Correction History
+        </a>
+    </nav>
+
+    <div class="sidebar-account">
+        <div class="account-summary">
+            <span class="account-avatar" aria-hidden="true">{{ session.get('teacher_name', 'T')[:1]|upper }}</span>
+            <span><strong>{{ session.get('teacher_name', 'Teacher') }}</strong><small>{{ session.get('teacher_id', '') }}</small></span>
+        </div>
+        <form action="{{ url_for('logout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="logout-button" type="submit">
+                <span class="sidebar-icon" aria-hidden="true">&#8617;</span>Logout
+            </button>
+        </form>
+    </div>
+</aside>

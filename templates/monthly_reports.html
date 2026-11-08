@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Monthly Reports | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">
+    {% include "_theme_assets.html" %}
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-layout">
+        {% include "_teacher_sidebar.html" %}
+
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-kicker">Monthly report</p>
+                    <h1 id="monthly-report-title">Monthly reports</h1>
+                    <p class="dashboard-subtitle">Review attendance for a selected subject and month.</p>
+                </div>
+                <span class="demo-badge"><span aria-hidden="true"></span>Live database report</span>
+            </header>
+
+            {% if error %}
+            <p class="record-notice record-notice-error" role="alert">{{ error }}</p>
+            {% endif %}
+
+            <section class="report-filter-section" aria-labelledby="monthly-filter-title">
+                <form class="report-filter-form monthly-filter-form" method="get" action="{{ url_for('monthly_reports') }}">
+                    <div class="report-filter-copy">
+                        <label for="monthly-subject">Subject</label>
+                        <p id="monthly-filter-title">Select any subject and month to view its report.</p>
+                    </div>
+                    <select id="monthly-subject" name="subject" required>
+                        {% for subject_name in subject_names %}
+                        <option value="{{ subject_name }}" {% if subject_name == subject %}selected{% endif %}>{{ subject_name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="month-filter-field">
+                        <label for="report-month">Month and year</label>
+                        <input id="report-month" name="month" type="month" value="{{ selected_month }}" required>
+                    </div>
+                    <button class="primary-button" type="submit">View report</button>
+                </form>
+            </section>
+
+            <section class="report-summary-grid monthly-summary-grid" aria-label="Selected month summary">
+                <article class="report-summary-card">
+                    <span class="report-summary-label">Subject</span>
+                    <strong>{{ subject }}</strong>
+                </article>
+                <article class="report-summary-card">
+                    <span class="report-summary-label">Month</span>
+                    <strong>{{ selected_month }}</strong>
+                </article>
+                <article class="report-summary-card">
+                    <span class="report-summary-label">Conducted classes</span>
+                    <strong>{{ total_classes }}</strong>
+                </article>
+            </section>
+
+            {% if total_classes == 0 %}
+            <p class="report-note report-note-empty" role="status">No classes were conducted for {{ subject }} during {{ selected_month }}. Percentages are unavailable for this month; cancelled sessions are excluded.</p>
+            {% endif %}
+
+            <section class="report-table-section" aria-labelledby="monthly-student-title">
+                <div class="report-section-heading">
+                    <div>
+                        <h2 id="monthly-student-title">Student attendance</h2>
+                        <p>Monthly percentage = classes attended / conducted classes for the selected month.</p>
+                    </div>
+                    <span>{{ students|length }} student{% if students|length != 1 %}s{% endif %}</span>
+                </div>
+
+                {% if students %}
+                <div class="report-table-wrap">
+                    <table class="report-table monthly-report-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Student name</th>
+                                <th scope="col">Registration no.</th>
+                                <th scope="col">Roll no.</th>
+                                <th scope="col">Classes attended</th>
+                                <th scope="col">Classes absent</th>
+                                <th scope="col">Monthly attendance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td class="report-student-name">{{ student.full_name }}</td>
+                                <td>{{ student.registration_number }}</td>
+                                <td>{{ student.roll_number }}</td>
+                                <td>{{ student.attended_classes }} / {{ total_classes }}</td>
+                                <td>{{ student.classes_absent }}</td>
+                                {% if student.percentage is not none %}
+                                <td class="report-percentage">{{ "%.2f"|format(student.percentage) }}%</td>
+                                {% else %}
+                                <td class="report-no-data">No classes</td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="report-empty-state">
+                    <h3>No students registered</h3>
+                    <p>Register students to include them in monthly attendance reports.</p>
+                </div>
+                {% endif %}
+            </section>
+        </main>
+    </div>
+</body>
+</html>

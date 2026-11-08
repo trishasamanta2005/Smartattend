@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SmartAttend | Student Attendance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% include "_theme_assets.html" %}
+</head>
+<body>
+    <main class="page">
+        <header class="topbar">
+            <a class="brand" href="{{ url_for('home') }}">SmartAttend</a>
+            <div class="topbar-actions">
+                <span class="topbar-note">Student Attendance Management</span>
+                {% set sidebar = false %}{% include "_theme_toggle.html" %}
+            </div>
+        </header>
+
+        <section class="welcome" aria-labelledby="welcome-title">
+            <p class="eyebrow">SmartAttend access</p>
+            <h1 id="welcome-title">Welcome to SmartAttend</h1>
+            <p class="intro">Choose your account type to continue.</p>
+            <div class="login-choice-actions">
+                <a class="login-link" href="{{ url_for('administrator_entry') }}">Administrator</a>
+                <a class="login-link" href="{{ url_for('teacher_login') }}">Teacher</a>
+            </div>
+
+            <section class="share-section" aria-labelledby="share-title">
+                <h2 id="share-title">Share SmartAttend</h2>
+                <a class="share-url" data-share-url href="{{ url_for('home') }}">Loading current site address...</a>
+                <p class="share-scope" data-share-scope aria-live="polite"></p>
+                <div class="share-actions">
+                    <button class="share-copy-button" type="button" data-copy-link>Copy Link</button>
+                    <a class="share-whatsapp-button" data-share-whatsapp href="https://wa.me/" target="_blank" rel="noopener noreferrer">Share via WhatsApp</a>
+                </div>
+                <output class="share-feedback" data-share-feedback aria-live="polite"></output>
+                <output class="share-diagnostic" data-share-diagnostic aria-live="polite" hidden></output>
+                <div class="share-manual" data-share-manual hidden>
+                    <label for="share-manual-url">Copy this link manually</label>
+                    <input id="share-manual-url" data-share-manual-input type="text" readonly>
+                    <button class="share-select-button" type="button" data-select-link>Select Link</button>
+                </div>
+            </section>
+        </section>
+
+        <footer class="footer">SmartAttend</footer>
+    </main>
+    <script src="{{ url_for('static', filename='js/share.js') }}" defer></script>
+</body>
+</html>

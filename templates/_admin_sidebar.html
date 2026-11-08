@@ -1,0 +1,27 @@
+<aside class="dashboard-sidebar">
+    <a class="sidebar-brand" href="{{ url_for('admin_dashboard') }}">
+        <span class="brand-mark" aria-hidden="true">SA</span>
+        <span class="brand-copy"><strong>SmartAttend</strong><small>Administrator</small></span>
+    </a>
+    {% set sidebar = true %}{% include "_theme_toggle.html" %}
+
+    <nav class="sidebar-navigation" aria-label="Administrator navigation">
+        <p class="sidebar-heading">Administration</p>
+        <a class="sidebar-link" href="#overview"><span class="sidebar-icon" aria-hidden="true">&#9638;</span>Dashboard Overview</a>
+        <a class="sidebar-link" href="#manage-teachers"><span class="sidebar-icon" aria-hidden="true">&#9635;</span>Manage Teachers</a>
+        <a class="sidebar-link" href="#account-settings"><span class="sidebar-icon" aria-hidden="true">&#9881;</span>Account Settings</a>
+    </nav>
+
+    <div class="sidebar-account">
+        <div class="account-summary">
+            <span class="account-avatar" aria-hidden="true">{{ administrator.full_name[:1]|upper }}</span>
+            <span><strong>{{ administrator.full_name }}</strong><small>{{ administrator.admin_id }}</small></span>
+        </div>
+        <form action="{{ url_for('admin_logout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="logout-button" type="submit">
+                <span class="sidebar-icon" aria-hidden="true">&#8617;</span>Logout
+            </button>
+        </form>
+    </div>
+</aside>

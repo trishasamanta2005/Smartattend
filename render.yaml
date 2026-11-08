@@ -1,0 +1,25 @@
+databases:
+  - name: smartattend-db
+    plan: free
+    databaseName: smartattend
+    user: smartattend_user
+
+services:
+  - type: web
+    name: smartattend
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    healthCheckPath: /healthz
+    envVars:
+      - key: SMARTATTEND_SECRET_KEY
+        generateValue: true
+      - key: SMARTATTEND_COOKIE_SECURE
+        value: "1"
+      - key: SMARTATTEND_ALLOW_REMOTE_ADMIN_SETUP
+        value: "0"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smartattend-db
+          property: connectionString

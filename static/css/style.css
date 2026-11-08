@@ -1,0 +1,276 @@
+:root {
+    color-scheme: light;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    color: #17352f;
+    background: #f4f7f2;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background: linear-gradient(135deg, #f4f7f2 0%, #e8f1e8 100%);
+}
+
+.page {
+    width: min(100% - 48px, 1080px);
+    min-height: 100vh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    min-height: 84px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #d5e0d6;
+}
+
+.brand {
+    color: #17352f;
+    font-size: 1.2rem;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.topbar-note,
+.footer {
+    color: #59716a;
+    font-size: 0.9rem;
+}
+
+.welcome {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 72px 0;
+}
+
+.eyebrow {
+    margin: 0 0 16px;
+    color: #27725d;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+h1 {
+    max-width: 700px;
+    margin: 0;
+    font-size: clamp(2.6rem, 8vw, 5rem);
+    line-height: 1.04;
+}
+
+.intro {
+    max-width: 520px;
+    margin: 24px 0;
+    color: #526a62;
+    font-size: 1.1rem;
+    line-height: 1.65;
+}
+
+.status {
+    padding: 9px 13px;
+    border: 1px solid #b8d7c6;
+    border-radius: 4px;
+    background: #e2f1e7;
+    color: #205943;
+    font-size: 0.9rem;
+}
+
+.login-link {
+    margin-top: 24px;
+    padding: 12px 18px;
+    border-radius: 4px;
+    background: #205943;
+    color: #fff;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.login-link:hover,
+.login-link:focus-visible {
+    background: #173f30;
+}
+
+.login-choice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.login-choice-actions .login-link {
+    margin-top: 0;
+}
+
+.share-section {
+    width: min(100%, 680px);
+    margin-top: 34px;
+    padding-top: 20px;
+    border-top: 1px solid #d5e0d6;
+}
+
+.share-section h2 {
+    margin: 0 0 10px;
+    font-size: 1.05rem;
+}
+
+.share-url {
+    display: block;
+    width: 100%;
+    color: #205943;
+    font-size: 0.96rem;
+    font-weight: 650;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.share-scope {
+    margin: 7px 0 13px;
+    color: #526a62;
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.share-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.share-copy-button,
+.share-whatsapp-button,
+.share-select-button {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 13px;
+    border: 1px solid #205943;
+    border-radius: 4px;
+    background: #205943;
+    color: #fff;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.share-copy-button:hover,
+.share-copy-button:focus-visible,
+.share-whatsapp-button:hover,
+.share-whatsapp-button:focus-visible,
+.share-select-button:hover,
+.share-select-button:focus-visible {
+    border-color: #173f30;
+    background: #173f30;
+}
+
+.share-feedback {
+    display: block;
+    min-height: 1.4em;
+    margin-top: 9px;
+    color: #205943;
+    font-size: 0.82rem;
+}
+
+.share-diagnostic {
+    display: block;
+    margin-top: 6px;
+    color: #526a62;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.share-diagnostic[hidden] {
+    display: none;
+}
+
+.share-manual {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.share-manual[hidden] {
+    display: none;
+}
+
+.share-manual label {
+    grid-column: 1 / -1;
+    color: #526a62;
+    font-size: 0.82rem;
+}
+
+.share-manual input {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #cbd8ce;
+    border-radius: 4px;
+    background: #fff;
+    color: #17352f;
+    font: inherit;
+    font-size: 0.82rem;
+}
+
+.share-select-button {
+    background: transparent;
+    color: #205943;
+}
+
+.share-select-button:hover,
+.share-select-button:focus-visible {
+    color: #fff;
+}
+
+.footer {
+    padding: 20px 0;
+    border-top: 1px solid #d5e0d6;
+}
+
+@media (max-width: 520px) {
+    .page {
+        width: min(100% - 32px, 1080px);
+    }
+
+    .topbar-note {
+        max-width: 140px;
+        text-align: right;
+    }
+
+    .share-section {
+        margin-top: 28px;
+    }
+
+    .login-choice-actions {
+        width: 100%;
+    }
+
+    .login-choice-actions .login-link {
+        flex: 1;
+        text-align: center;
+    }
+
+    .share-manual {
+        grid-template-columns: 1fr;
+    }
+
+    .share-select-button {
+        width: 100%;
+    }
+}

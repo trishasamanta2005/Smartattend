@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Dashboard | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">
+    {% include "_theme_assets.html" %}
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-layout">
+        {% include "_admin_sidebar.html" %}
+
+        <main class="dashboard-main">
+            <header class="dashboard-topbar" id="overview">
+                <div>
+                    <p class="dashboard-kicker">Administrator workspace</p>
+                    <h1>Welcome, {{ administrator.full_name }}</h1>
+                    <p class="dashboard-subtitle">Manage teacher access and account settings.</p>
+                </div>
+                <span class="demo-badge"><span aria-hidden="true"></span>Administrator</span>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                <p class="record-notice record-notice-{{ category }}" role="status">{{ message }}</p>
+                {% endfor %}
+            {% endwith %}
+
+            <section class="summary-section" aria-labelledby="admin-summary-title">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="admin-summary-title">Dashboard Overview</h2>
+                        <p>Current SmartAttend records and account status</p>
+                    </div>
+                </div>
+                <div class="summary-grid">
+                    <article class="summary-card">
+                        <span class="summary-icon icon-green" aria-hidden="true">&#9783;</span>
+                        <p>Registered students</p>
+                        <strong>{{ total_students }}</strong>
+                        <small>Shared roster</small>
+                    </article>
+                    <article class="summary-card">
+                        <span class="summary-icon icon-blue" aria-hidden="true">&#9719;</span>
+                        <p>Classes conducted</p>
+                        <strong>{{ total_sessions }}</strong>
+                        <small>Saved sessions</small>
+                    </article>
+                    <article class="summary-card">
+                        <span class="summary-icon icon-orange" aria-hidden="true">&#9638;</span>
+                        <p>Teacher accounts</p>
+                        <strong>{{ teachers|length }}</strong>
+                        <small>{{ teachers|selectattr('is_active')|list|length }} active</small>
+                    </article>
+                </div>
+            </section>
+
+            <section class="student-entry-section" id="manage-teachers" aria-labelledby="manage-teachers-title">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="manage-teachers-title">Manage Teachers</h2>
+                        <p>Create, update, activate, and reset teacher accounts.</p>
+                    </div>
+                </div>
+                <form class="student-form" method="post" action="{{ url_for('admin_create_teacher') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="student-form-grid">
+                        <div class="student-field">
+                            <label for="new-teacher-name">Teacher full name</label>
+                            <input id="new-teacher-name" name="full_name" maxlength="120" required>
+                        </div>
+                        <div class="student-field">
+                            <label for="new-teacher-id">Teacher ID or username</label>
+                            <input id="new-teacher-id" name="teacher_id" maxlength="50" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,49}" required>
+                        </div>
+                        <div class="student-field student-field-wide">
+                            <label for="new-teacher-subject">Assigned subject</label>
+                            <select id="new-teacher-subject" name="subject" required>
+                                {% for subject in subjects %}<option value="{{ subject }}">{{ subject }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="student-field">
+                            <label for="new-teacher-password">Initial password</label>
+                            <input id="new-teacher-password" name="password" type="password" autocomplete="new-password" minlength="12" required>
+                        </div>
+                        <div class="student-field">
+                            <label for="new-teacher-confirm">Confirm password</label>
+                            <input id="new-teacher-confirm" name="confirm_password" type="password" autocomplete="new-password" minlength="12" required>
+                        </div>
+                    </div>
+                    <div class="student-form-actions">
+                        <span>Passwords require at least 12 characters and are never shown after saving.</span>
+                        <button class="primary-button" type="submit">Add teacher</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="student-list-section" aria-labelledby="teacher-list-title">
+                <div class="records-list-heading">
+                    <div>
+                        <h2 id="teacher-list-title">Teacher accounts</h2>
+                        <p>{{ teachers|length }} account{% if teachers|length != 1 %}s{% endif %}</p>
+                    </div>
+                </div>
+                {% if teachers %}
+                <div class="student-table-wrap">
+                    <table class="student-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Teacher name</th>
+                                <th scope="col">Teacher ID</th>
+                                <th scope="col">Assigned subject</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for teacher in teachers %}
+                            <tr>
+                                <td class="student-name-cell">{{ teacher.full_name }}</td>
+                                <td>{{ teacher.teacher_id }}</td>
+                                <td>{{ teacher.subject }}</td>
+                                <td>{{ 'Active' if teacher.is_active else 'Inactive' }}</td>
+                                <td>
+                                    <div class="student-actions">
+                                        <details>
+                                            <summary>Edit</summary>
+                                            <form method="post" action="{{ url_for('admin_update_teacher', teacher_id=teacher.teacher_id) }}">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <label>Teacher ID<input name="new_teacher_id" value="{{ teacher.teacher_id }}" maxlength="50" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,49}" required></label>
+                                                <label>Full name<input name="full_name" value="{{ teacher.full_name }}" maxlength="120" required></label>
+                                                <label>Assigned subject
+                                                    <select name="subject" required>
+                                                        {% for subject in subjects %}
+                                                        <option value="{{ subject }}" {% if subject == teacher.subject %}selected{% endif %}>{{ subject }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </label>
+                                                <button class="primary-button" type="submit">Save details</button>
+                                            </form>
+                                        </details>
+                                        <form method="post" action="{{ url_for('admin_set_teacher_status', teacher_id=teacher.teacher_id) }}">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="is_active" value="{{ 0 if teacher.is_active else 1 }}">
+                                            <button type="submit">{{ 'Deactivate' if teacher.is_active else 'Activate' }}</button>
+                                        </form>
+                                        <details>
+                                            <summary>Reset password</summary>
+                                            <form method="post" action="{{ url_for('admin_reset_teacher_password', teacher_id=teacher.teacher_id) }}">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <label>New password<input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
+                                                <label>Confirm password<input name="confirm_password" type="password" autocomplete="new-password" minlength="12" required></label>
+                                                <button class="primary-button" type="submit">Set password</button>
+                                            </form>
+                                        </details>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="student-empty-state">
+                    <h3>No teacher accounts yet</h3>
+                    <p>Add teacher accounts above to enable individual subject access.</p>
+                </div>
+                {% endif %}
+            </section>
+
+            <section class="student-entry-section" id="account-settings" aria-labelledby="account-settings-title">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="account-settings-title">Account Settings</h2>
+                        <p>Update administrator credentials. Your current password is required for verification.</p>
+                    </div>
+                </div>
+                <form class="student-form" method="post" action="{{ url_for('update_admin_account') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="student-form-grid">
+                        <div class="student-field">
+                            <label for="admin-full-name">Full name</label>
+                            <input id="admin-full-name" name="full_name" value="{{ administrator.full_name }}" maxlength="120" required>
+                        </div>
+                        <div class="student-field">
+                            <label for="admin-username">Administrator username or ID</label>
+                            <input id="admin-username" name="admin_id" value="{{ administrator.admin_id }}" maxlength="50" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,49}" required>
+                        </div>
+                        <div class="student-field">
+                            <label for="admin-current-password">Current password</label>
+                            <input id="admin-current-password" name="current_password" type="password" autocomplete="current-password" required>
+                        </div>
+                        <div class="student-field">
+                            <label for="admin-new-password">New password</label>
+                            <input id="admin-new-password" name="new_password" type="password" autocomplete="new-password" minlength="12">
+                        </div>
+                        <div class="student-field student-field-wide">
+                            <label for="admin-confirm-password">Confirm new password</label>
+                            <input id="admin-confirm-password" name="confirm_password" type="password" autocomplete="new-password">
+                        </div>
+                    </div>
+                    <div class="student-form-actions">
+                        <span>Leave both new-password fields blank to keep your current password.</span>
+                        <button class="primary-button" type="submit">Save account settings</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

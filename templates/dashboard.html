@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Teacher Dashboard | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">
+    {% include "_theme_assets.html" %}
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-layout">
+        {% include "_teacher_sidebar.html" %}
+
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-kicker">Teacher workspace</p>
+                    <h1 id="dashboard-title">Welcome, {{ teacher.full_name }}</h1>
+                    <p class="dashboard-subtitle">Here is your attendance overview.</p>
+                </div>
+                <span class="demo-badge"><span aria-hidden="true"></span>Live attendance data</span>
+            </header>
+
+            <section class="session-banner" aria-label="Teacher login information">
+                <div class="session-icon" aria-hidden="true">&#10003;</div>
+                <div class="session-copy">
+                    <span>Logged-in subject</span>
+                    <strong>{{ subject }}</strong>
+                </div>
+                <span class="session-status">Authenticated teacher</span>
+            </section>
+
+            <section class="summary-section" aria-labelledby="summary-title">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="summary-title">At a glance</h2>
+                        <p>Shared roster and saved attendance records</p>
+                    </div>
+                </div>
+                <div class="summary-grid">
+                    <article class="summary-card">
+                        <span class="summary-icon icon-green" aria-hidden="true">&#9783;</span>
+                        <p>Total students</p>
+                        <strong>{{ summary.total_students }}</strong>
+                        <small>Shared SQLite roster</small>
+                    </article>
+                    <article class="summary-card">
+                        <span class="summary-icon icon-orange" aria-hidden="true">&#9638;</span>
+                        <p>Total subjects</p>
+                        <strong>{{ summary.total_subjects }}</strong>
+                        <small>Available subjects</small>
+                    </article>
+                    <article class="summary-card">
+                        <span class="summary-icon icon-blue" aria-hidden="true">&#9719;</span>
+                        <p>Classes conducted</p>
+                        <strong>{{ summary.classes_conducted }}</strong>
+                        <small>Saved attendance sessions</small>
+                    </article>
+                    <article class="summary-card">
+                        <span class="summary-icon icon-red" aria-hidden="true">&#8595;</span>
+                        <p>Students below 75% in any subject</p>
+                        <strong>{{ summary.students_below_75 }}</strong>
+                        <small>Each subject checked separately</small>
+                    </article>
+                </div>
+            </section>
+
+            <section class="subjects-section" id="subjects" aria-labelledby="subjects-title">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="subjects-title">Attendance by subject</h2>
+                        <p>Classes and attendance are calculated from saved sessions</p>
+                    </div>
+                    <span class="subject-count">{{ subjects|length }} subjects</span>
+                </div>
+
+                <div class="subject-grid">
+                    {% for subject_name, stats in subjects.items() %}
+                    <article class="subject-card" id="subject-{{ loop.index }}">
+                        <div class="subject-card-heading">
+                            <span class="subject-mark" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
+                            {% if subject_name == subject %}
+                            <span class="your-subject">Your subject</span>
+                            {% endif %}
+                        </div>
+                        <h3>{{ subject_name }}</h3>
+                        <div class="subject-stats">
+                            <div><span>Registered students</span><strong>{{ summary.total_students }}</strong></div>
+                            <div><span>Classes conducted</span><strong>{{ stats.classes }}</strong></div>
+                        </div>
+                        <p class="subject-teacher-note">Assigned teacher{% if stats.teachers|length != 1 %}s{% endif %}: {{ stats.teachers|join(", ") if stats.teachers else "No active teacher assigned" }}</p>
+                        <div class="attendance-summary">
+                            <div class="attendance-label">
+                                <span>Average attendance</span>
+                                <strong>{% if stats.has_records %}{{ stats.attendance }}%{% else %}No records{% endif %}</strong>
+                            </div>
+                            <div class="attendance-track" role="progressbar" aria-label="{{ subject_name }} average attendance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ stats.attendance }}">
+                                <span style="width: {{ stats.attendance }}%"></span>
+                            </div>
+                        </div>
+                        <details class="subject-overview">
+                            <summary>View attendance overview</summary>
+                            {% if stats.has_records %}
+                            <p>{{ stats.attendance }}% average attendance across {{ stats.classes }} conducted classes. The registered student roster is shared across all subjects.</p>
+                            {% else %}
+                            <p>No attendance sessions have been saved for this subject yet. The registered student roster is shared across all subjects.</p>
+                            {% endif %}
+                        </details>
+                        <div class="subject-card-actions">
+                            <a href="{{ url_for('attendance_reports', subject=subject_name) }}">Cumulative report</a>
+                            <a href="{{ url_for('monthly_reports', subject=subject_name) }}">Monthly report</a>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="recent-activity-section" aria-labelledby="recent-activity-title">
+                <div class="section-heading">
+                    <div>
+                        <h2 id="recent-activity-title">Recent attendance activity</h2>
+                        <p>Latest saved class sessions from the database</p>
+                    </div>
+                </div>
+                {% if recent_activity %}
+                <div class="activity-table-wrap">
+                    <table class="activity-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Subject</th>
+                                <th scope="col">Session date</th>
+                                <th scope="col">Period</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Last saved</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for activity in recent_activity %}
+                            <tr>
+                                <td class="activity-subject">{{ activity.subject }}</td>
+                                <td>{{ activity.attendance_date }}</td>
+                                <td>{{ activity.period }}</td>
+                                <td><span class="activity-status activity-status-{{ activity.status }}">{{ activity.status }}</span></td>
+                                <td>{{ activity.updated_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="activity-empty-state">No attendance sessions have been saved yet.</div>
+                {% endif %}
+            </section>
+
+            <footer class="dashboard-footer">
+                Student records and attendance statistics are calculated from the shared SQLite database.
+            </footer>
+        </main>
+    </div>
+</body>
+</html>

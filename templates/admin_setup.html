@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administrator Setup | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">
+    {% include "_theme_assets.html" %}
+</head>
+<body class="teacher-page">
+    <main class="teacher-shell">
+        <header class="teacher-header">
+            <a class="teacher-brand" href="{{ url_for('home') }}">SmartAttend</a>
+            <div class="teacher-header-actions">
+                <span>Administrator setup</span>
+                {% set sidebar = false %}{% include "_theme_toggle.html" %}
+            </div>
+        </header>
+
+        <section class="teacher-content" aria-labelledby="setup-title">
+            <div class="teacher-intro">
+                <p class="teacher-eyebrow">First-time setup</p>
+                <h1 id="setup-title">Create the administrator account</h1>
+                <p>This setup is available only until the first administrator account is created.</p>
+            </div>
+
+            <form class="login-form" method="post" action="{{ url_for('admin_setup') }}">
+                <h2>Administrator setup</h2>
+                {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <label for="full_name">Full name</label>
+                <input id="full_name" name="full_name" value="{{ full_name }}" autocomplete="name" maxlength="120" required>
+
+                <label for="admin_id">Administrator username or ID</label>
+                <input id="admin_id" name="admin_id" value="{{ admin_id }}" autocomplete="username" minlength="1" maxlength="50" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,49}" required>
+
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="new-password" minlength="12" required>
+
+                <label for="confirm_password">Confirm password</label>
+                <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="12" required>
+
+                <button type="submit">Create administrator</button>
+            </form>
+        </section>
+
+        <footer class="teacher-footer">
+            <a href="{{ url_for('home') }}">Back to SmartAttend</a>
+            <span>SmartAttend &ndash; Student Attendance Management System</span>
+        </footer>
+    </main>
+</body>
+</html>

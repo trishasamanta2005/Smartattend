@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administrator Login | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">
+    {% include "_theme_assets.html" %}
+</head>
+<body class="teacher-page">
+    <main class="teacher-shell">
+        <header class="teacher-header">
+            <a class="teacher-brand" href="{{ url_for('home') }}">SmartAttend</a>
+            <div class="teacher-header-actions">
+                <span>Administrator portal</span>
+                {% set sidebar = false %}{% include "_theme_toggle.html" %}
+            </div>
+        </header>
+
+        <section class="teacher-content" aria-labelledby="admin-login-title">
+            <div class="teacher-intro">
+                <p class="teacher-eyebrow">Administrator portal</p>
+                <h1 id="admin-login-title">SmartAttend administration</h1>
+                <p>Sign in to manage teacher accounts and SmartAttend settings.</p>
+            </div>
+
+            <form class="login-form" method="post" action="{{ url_for('admin_login') }}">
+                <h2>Administrator login</h2>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                    <p class="record-notice record-notice-{{ category }}" role="status">{{ message }}</p>
+                    {% endfor %}
+                {% endwith %}
+                {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <label for="admin_id">Administrator username or ID</label>
+                <input id="admin_id" name="admin_id" autocomplete="username" required>
+
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+                <button type="submit">Log in</button>
+            </form>
+        </section>
+
+        <footer class="teacher-footer">
+            <a href="{{ url_for('home') }}">Back to SmartAttend</a>
+            <span>SmartAttend &ndash; Student Attendance Management System</span>
+        </footer>
+    </main>
+</body>
+</html>

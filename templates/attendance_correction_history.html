@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Attendance Correction History | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">
+    {% include "_theme_assets.html" %}
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-layout">
+        {% include "_teacher_sidebar.html" %}
+
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-kicker">Append-only audit log</p>
+                    <h1 id="history-title">Attendance Correction History</h1>
+                    <p class="dashboard-subtitle">Recorded changes to saved student attendance.</p>
+                </div>
+            </header>
+
+            {% if error %}
+            <p class="record-notice record-notice-error" role="alert">{{ error }}</p>
+            {% endif %}
+
+            <section class="report-filter-section" aria-labelledby="history-filter-title">
+                <form class="report-filter-form" method="get" action="{{ url_for('attendance_correction_history') }}">
+                    <div class="report-filter-copy">
+                        <label for="history-subject">Subject</label>
+                        <p id="history-filter-title">Filter the correction log.</p>
+                    </div>
+                    <select id="history-subject" name="subject">
+                        <option value="">All subjects</option>
+                        {% for subject_name in subject_names %}
+                        <option value="{{ subject_name }}" {% if filters.subject == subject_name %}selected{% endif %}>{{ subject_name }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="eligibility-search-field">
+                        <label for="history-student">Student</label>
+                        <select id="history-student" name="student_id">
+                            <option value="">All students</option>
+                            {% for student in history_students %}
+                            <option value="{{ student.student_id }}" {% if filters.student_id == student.student_id|string %}selected{% endif %}>{{ student.student_name }} ({{ student.registration_number }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="month-filter-field">
+                        <label for="history-date-from">Date from</label>
+                        <input id="history-date-from" name="attendance_date_from" type="date" value="{{ filters.attendance_date_from }}">
+                    </div>
+                    <div class="month-filter-field">
+                        <label for="history-date-to">Date to</label>
+                        <input id="history-date-to" name="attendance_date_to" type="date" value="{{ filters.attendance_date_to }}">
+                    </div>
+                    <div class="eligibility-search-field">
+                        <label for="history-teacher">Teacher</label>
+                        <select id="history-teacher" name="teacher_id">
+                            <option value="">All teachers</option>
+                            {% for teacher in history_teachers %}
+                            <option value="{{ teacher.teacher_id }}" {% if filters.teacher_id == teacher.teacher_id %}selected{% endif %}>{{ teacher.teacher_name }} ({{ teacher.teacher_id }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button class="primary-button" type="submit">Apply filters</button>
+                </form>
+            </section>
+
+            <section class="report-table-section" aria-labelledby="history-table-title">
+                <div class="report-section-heading">
+                    <div>
+                        <h2 id="history-table-title">Correction records</h2>
+                        <p>Each row represents one actual Present/Absent change.</p>
+                    </div>
+                    <span>{{ history_rows|length }} change{% if history_rows|length != 1 %}s{% endif %}</span>
+                </div>
+                {% if history_rows %}
+                <div class="report-table-wrap">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Student</th>
+                                <th scope="col">Registration no.</th>
+                                <th scope="col">Subject</th>
+                                <th scope="col">Attendance date</th>
+                                <th scope="col">Period</th>
+                                <th scope="col">Previous status</th>
+                                <th scope="col">New status</th>
+                                <th scope="col">Teacher</th>
+                                <th scope="col">Changed at (UTC)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in history_rows %}
+                            <tr>
+                                <td class="report-student-name">{{ row.student_name }}</td>
+                                <td>{{ row.registration_number }}</td>
+                                <td>{{ row.subject }}</td>
+                                <td>{{ row.attendance_date }}</td>
+                                <td>{{ row.period }}</td>
+                                <td>{{ row.previous_status|title }}</td>
+                                <td>{{ row.new_status|title }}</td>
+                                <td>{{ row.teacher_name }} ({{ row.teacher_id }})</td>
+                                <td>{{ row.changed_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="report-empty-state">
+                    <h3>No correction records found</h3>
+                    <p>Attendance changes will appear here after a saved status is changed.</p>
+                </div>
+                {% endif %}
+            </section>
+        </main>
+    </div>
+</body>
+</html>

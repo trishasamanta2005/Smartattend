@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Attendance Reports | SmartAttend</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">
+    {% include "_theme_assets.html" %}
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-layout">
+        {% include "_teacher_sidebar.html" %}
+
+        <main class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-kicker">Cumulative report</p>
+                    <h1 id="report-title">Attendance reports</h1>
+                    <p class="dashboard-subtitle">Subject attendance from all saved, conducted sessions.</p>
+                </div>
+                <span class="demo-badge"><span aria-hidden="true"></span>Live database report</span>
+            </header>
+
+            {% if error %}
+            <p class="record-notice record-notice-error" role="alert">{{ error }}</p>
+            {% endif %}
+
+            <section class="report-filter-section" aria-labelledby="report-filter-title">
+                <form class="report-filter-form" method="get" action="{{ url_for('attendance_reports') }}">
+                    <div class="report-filter-copy">
+                        <label for="report-subject">Subject</label>
+                        <p id="report-filter-title">Choose any subject to view its cumulative report.</p>
+                    </div>
+                    <select id="report-subject" name="subject" required>
+                        {% for subject_name in subject_names %}
+                        <option value="{{ subject_name }}" {% if subject_name == subject %}selected{% endif %}>{{ subject_name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="primary-button" type="submit">View report</button>
+                </form>
+            </section>
+
+            <section class="report-summary-grid" aria-label="Selected subject summary">
+                <article class="report-summary-card">
+                    <span class="report-summary-label">Subject</span>
+                    <strong>{{ subject }}</strong>
+                </article>
+                <article class="report-summary-card">
+                    <span class="report-summary-label">Conducted classes</span>
+                    <strong>{{ total_classes }}</strong>
+                </article>
+                <article class="report-summary-card">
+                    <span class="report-summary-label">Attendance threshold</span>
+                    <strong>75%</strong>
+                </article>
+            </section>
+
+            <section class="report-table-section" aria-labelledby="cumulative-student-title">
+                <div class="report-section-heading">
+                    <div>
+                        <h2 id="cumulative-student-title">Student attendance</h2>
+                        <p>Percentage = classes attended / conducted classes for this subject.</p>
+                    </div>
+                    <span>{{ students|length }} student{% if students|length != 1 %}s{% endif %}</span>
+                </div>
+
+                {% if students %}
+                <div class="report-table-wrap">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Student name</th>
+                                <th scope="col">Registration no.</th>
+                                <th scope="col">Roll no.</th>
+                                <th scope="col">Classes conducted</th>
+                                <th scope="col">Classes attended</th>
+                                <th scope="col">Classes absent</th>
+                                <th scope="col">Attendance</th>
+                                <th scope="col">75% status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td class="report-student-name">{{ student.full_name }}</td>
+                                <td>{{ student.registration_number }}</td>
+                                <td>{{ student.roll_number }}</td>
+                                <td>{{ total_classes }}</td>
+                                <td>{{ student.attended_classes }}</td>
+                                <td>{{ student.absent_classes }}</td>
+                                {% if student.percentage is not none %}
+                                <td class="report-percentage">{{ "%.2f"|format(student.percentage) }}%</td>
+                                {% if student.meets_threshold %}
+                                <td><span class="threshold-badge threshold-met">Meets threshold</span></td>
+                                {% else %}
+                                <td><span class="threshold-badge threshold-below">Below threshold</span></td>
+                                {% endif %}
+                                {% else %}
+                                <td class="report-no-data">No classes</td>
+                                <td><span class="threshold-badge threshold-none">No data</span></td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="report-empty-state">
+                    <h3>No students registered</h3>
+                    <p>Register students to include them in subject attendance reports.</p>
+                </div>
+                {% endif %}
+
+                {% if total_classes == 0 %}
+                <p class="report-note">No conducted classes are recorded for this subject. Cancelled sessions are excluded.</p>
+                {% endif %}
+            </section>
+        </main>
+    </div>
+</body>
+</html>
