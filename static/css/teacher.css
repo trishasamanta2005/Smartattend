@@ -1084,11 +1084,43 @@ body {
     cursor: pointer;
 }
 
+.secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 41px;
+    padding: 0 16px;
+    border: 1px solid #cbd8ce;
+    border-radius: 4px;
+    background: #fdfbf7;
+    color: #19372f;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.filter-actions-group {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+}
+
 .primary-button:hover,
 .student-search button:hover,
 .primary-button:focus-visible,
 .student-search button:focus-visible {
     background: #173f30;
+}
+
+.secondary-button:hover,
+.secondary-button:focus-visible {
+    background: #e7f2e9;
+    border-color: #438565;
+    color: #173f30;
 }
 
 .records-list-heading {
@@ -2182,8 +2214,15 @@ body {
         grid-column: 1 / -1;
     }
 
-    .report-filter-form .primary-button {
+    .report-filter-form .primary-button,
+    .report-filter-form .secondary-button {
         width: 100%;
+    }
+
+    .filter-actions-group {
+        width: 100%;
+        display: flex;
+        gap: 8px;
     }
 }
 

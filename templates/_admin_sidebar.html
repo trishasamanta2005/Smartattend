@@ -7,9 +7,12 @@
 
     <nav class="sidebar-navigation" aria-label="Administrator navigation">
         <p class="sidebar-heading">Administration</p>
-        <a class="sidebar-link" href="#overview"><span class="sidebar-icon" aria-hidden="true">&#9638;</span>Dashboard Overview</a>
-        <a class="sidebar-link" href="#manage-teachers"><span class="sidebar-icon" aria-hidden="true">&#9635;</span>Manage Teachers</a>
-        <a class="sidebar-link" href="#account-settings"><span class="sidebar-icon" aria-hidden="true">&#9881;</span>Account Settings</a>
+        <a class="sidebar-link" href="{{ url_for('admin_dashboard') }}#overview"><span class="sidebar-icon" aria-hidden="true">&#9638;</span>Dashboard Overview</a>
+        <a class="sidebar-link" href="{{ url_for('admin_dashboard') }}#manage-teachers"><span class="sidebar-icon" aria-hidden="true">&#9635;</span>Manage Teachers</a>
+        <a class="sidebar-link" href="{{ url_for('admin_dashboard') }}#account-settings"><span class="sidebar-icon" aria-hidden="true">&#9881;</span>Account Settings</a>
+        <a class="sidebar-link{% if active_page == 'correction-history' %} sidebar-link-active{% endif %}" href="{{ url_for('attendance_correction_history') }}">
+            <span class="sidebar-icon" aria-hidden="true">&#8634;</span>Attendance Correction History
+        </a>
     </nav>
 
     <div class="sidebar-account">

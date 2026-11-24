@@ -307,3 +307,4 @@ if __name__ == "__main__":
         print("Or set the DATABASE_URL environment variable.")
         sys.exit(1)
     migrate(url)
+

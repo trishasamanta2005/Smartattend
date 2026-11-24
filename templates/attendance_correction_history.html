@@ -9,15 +9,24 @@
 </head>
 <body class="dashboard-page">
     <div class="dashboard-layout">
-        {% include "_teacher_sidebar.html" %}
+        {% if administrator %}
+            {% include "_admin_sidebar.html" %}
+        {% else %}
+            {% include "_teacher_sidebar.html" %}
+        {% endif %}
 
         <main class="dashboard-main">
             <header class="dashboard-topbar">
                 <div>
-                    <p class="dashboard-kicker">Append-only audit log</p>
+                    <p class="dashboard-kicker">{% if administrator %}Administrator audit log{% else %}Teacher audit log{% endif %}</p>
                     <h1 id="history-title">Attendance Correction History</h1>
                     <p class="dashboard-subtitle">Recorded changes to saved student attendance.</p>
                 </div>
+                {% if administrator %}
+                <span class="demo-badge"><span aria-hidden="true"></span>Administrator</span>
+                {% else %}
+                <span class="demo-badge"><span aria-hidden="true"></span>{{ teacher.subject }}</span>
+                {% endif %}
             </header>
 
             {% if error %}
@@ -30,12 +39,19 @@
                         <label for="history-subject">Subject</label>
                         <p id="history-filter-title">Filter the correction log.</p>
                     </div>
+                    {% if administrator %}
                     <select id="history-subject" name="subject">
                         <option value="">All subjects</option>
                         {% for subject_name in subject_names %}
                         <option value="{{ subject_name }}" {% if filters.subject == subject_name %}selected{% endif %}>{{ subject_name }}</option>
                         {% endfor %}
                     </select>
+                    {% else %}
+                    <select id="history-subject" disabled>
+                        <option value="{{ teacher.subject }}">{{ teacher.subject }}</option>
+                    </select>
+                    <input type="hidden" name="subject" value="{{ teacher.subject }}">
+                    {% endif %}
                     <div class="eligibility-search-field">
                         <label for="history-student">Student</label>
                         <select id="history-student" name="student_id">
@@ -57,12 +73,15 @@
                         <label for="history-teacher">Teacher</label>
                         <select id="history-teacher" name="teacher_id">
                             <option value="">All teachers</option>
-                            {% for teacher in history_teachers %}
-                            <option value="{{ teacher.teacher_id }}" {% if filters.teacher_id == teacher.teacher_id %}selected{% endif %}>{{ teacher.teacher_name }} ({{ teacher.teacher_id }})</option>
+                            {% for teacher_item in history_teachers %}
+                            <option value="{{ teacher_item.teacher_id }}" {% if filters.teacher_id == teacher_item.teacher_id %}selected{% endif %}>{{ teacher_item.teacher_name }} ({{ teacher_item.teacher_id }})</option>
                             {% endfor %}
                         </select>
                     </div>
-                    <button class="primary-button" type="submit">Apply filters</button>
+                    <div class="filter-actions-group">
+                        <button class="primary-button" type="submit">Apply filters</button>
+                        <a class="secondary-button" href="{{ url_for('attendance_correction_history') }}">Reset filters</a>
+                    </div>
                 </form>
             </section>
 

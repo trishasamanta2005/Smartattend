@@ -3,7 +3,7 @@ import re
 import secrets
 import sqlite3
 from contextlib import closing
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 import click
 from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
@@ -1479,21 +1479,30 @@ def monthly_reports():
 @app.route("/attendance-correction-history", methods=["GET"])
 def attendance_correction_history():
     teacher = get_current_teacher()
-    if teacher is None:
+    administrator = get_current_admin()
+    if teacher is None and administrator is None:
         return redirect(url_for("teacher_login"))
 
     filters = {
         "subject": request.args.get("subject", "").strip(),
         "student_id": request.args.get("student_id", "").strip(),
-        "attendance_date": request.args.get("attendance_date", "").strip(),
         "attendance_date_from": request.args.get("attendance_date_from", "").strip(),
         "attendance_date_to": request.args.get("attendance_date_to", "").strip(),
         "teacher_id": request.args.get("teacher_id", "").strip(),
     }
     error = None
-    if filters["subject"] and filters["subject"] not in SUBJECTS:
-        filters["subject"] = ""
-        error = "Choose one of the available subjects."
+
+    if teacher:
+        assigned_subject = teacher["subject"]
+        requested_subject = request.args.get("subject", "").strip()
+        if requested_subject and requested_subject != assigned_subject:
+            abort(403)
+        filters["subject"] = assigned_subject
+    elif administrator:
+        if filters["subject"] and filters["subject"] not in SUBJECTS:
+            filters["subject"] = ""
+            error = "Choose one of the available subjects."
+
     if filters["student_id"]:
         try:
             if int(filters["student_id"]) < 1:
@@ -1501,7 +1510,8 @@ def attendance_correction_history():
         except ValueError:
             filters["student_id"] = ""
             error = "Choose a valid student."
-    for date_filter in ("attendance_date", "attendance_date_from", "attendance_date_to"):
+
+    for date_filter in ("attendance_date_from", "attendance_date_to"):
         if not filters[date_filter]:
             continue
         try:
@@ -1511,6 +1521,7 @@ def attendance_correction_history():
         except ValueError:
             filters[date_filter] = ""
             error = "Choose a valid attendance date."
+
     if (
         filters["attendance_date_from"]
         and filters["attendance_date_to"]
@@ -1520,16 +1531,18 @@ def attendance_correction_history():
         filters["attendance_date_to"] = ""
         error = "The start date must be on or before the end date."
 
+    if filters["teacher_id"] and not valid_account_id(filters["teacher_id"]):
+        filters["teacher_id"] = ""
+        error = "Choose a valid teacher."
+
     conditions = []
     parameters = []
-    for key, column in (
-        ("subject", "subject"),
-        ("student_id", "student_id"),
-        ("attendance_date", "attendance_date"),
-    ):
-        if filters[key]:
-            conditions.append(f"{column} = ?")
-            parameters.append(int(filters[key]) if key == "student_id" else filters[key])
+    if filters["subject"]:
+        conditions.append("subject = ?")
+        parameters.append(filters["subject"])
+    if filters["student_id"]:
+        conditions.append("student_id = ?")
+        parameters.append(int(filters["student_id"]))
     if filters["attendance_date_from"]:
         conditions.append("attendance_date >= ?")
         parameters.append(filters["attendance_date_from"])
@@ -1553,21 +1566,43 @@ def attendance_correction_history():
             + " ORDER BY changed_at DESC, id DESC",
             parameters,
         ).fetchall()
+
         history_students = connection.execute(
             """
-            SELECT student_id, MAX(student_name) AS student_name,
-                MAX(registration_number) AS registration_number
+            SELECT id AS student_id, full_name AS student_name, registration_number
+            FROM students
+            UNION
+            SELECT student_id, student_name, registration_number
             FROM attendance_correction_history
-            GROUP BY student_id ORDER BY student_name COLLATE NOCASE
+            ORDER BY student_name COLLATE NOCASE
             """
         ).fetchall()
-        history_teachers = connection.execute(
-            """
-            SELECT teacher_id, MAX(teacher_name) AS teacher_name
-            FROM attendance_correction_history
-            GROUP BY teacher_id ORDER BY teacher_name COLLATE NOCASE
-            """
-        ).fetchall()
+
+        if teacher:
+            history_teachers = connection.execute(
+                """
+                SELECT teacher_id, full_name AS teacher_name
+                FROM teacher_accounts
+                WHERE teacher_id = ?
+                UNION
+                SELECT teacher_id, teacher_name
+                FROM attendance_correction_history
+                WHERE subject = ?
+                ORDER BY teacher_name COLLATE NOCASE
+                """,
+                (teacher["teacher_id"], teacher["subject"]),
+            ).fetchall()
+        else:
+            history_teachers = connection.execute(
+                """
+                SELECT teacher_id, full_name AS teacher_name
+                FROM teacher_accounts
+                UNION
+                SELECT teacher_id, teacher_name
+                FROM attendance_correction_history
+                ORDER BY teacher_name COLLATE NOCASE
+                """
+            ).fetchall()
 
     return render_template(
         "attendance_correction_history.html",
@@ -1578,6 +1613,8 @@ def attendance_correction_history():
         history_teachers=history_teachers,
         filters=filters,
         error=error,
+        administrator=administrator,
+        teacher=teacher,
     )
 
 
@@ -1750,8 +1787,7 @@ def save_attendance():
                         student_id, student_name, registration_number, subject,
                         attendance_session_id, attendance_date, period,
                         previous_status, new_status, teacher_id, teacher_name, changed_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                        strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         student_id,
@@ -1765,6 +1801,7 @@ def save_attendance():
                         new_status,
                         teacher["teacher_id"],
                         teacher["full_name"],
+                        datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                     ),
                 )
             connection.commit()

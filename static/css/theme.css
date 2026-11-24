@@ -190,8 +190,20 @@ html[data-theme="dark"] :is(.login-form button:not(.password-visibility-toggle),
     background: var(--theme-primary);
 }
 
+html[data-theme="dark"] .secondary-button {
+    background: #2a3a31;
+    border-color: #3b5246;
+    color: #e3ece6;
+}
+
 html[data-theme="dark"] :is(.login-form button:not(.password-visibility-toggle):hover, .primary-button:hover, .student-search button:hover, .login-form button:not(.password-visibility-toggle):focus-visible, .primary-button:focus-visible, .student-search button:focus-visible) {
     background: var(--theme-primary-hover);
+}
+
+html[data-theme="dark"] :is(.secondary-button:hover, .secondary-button:focus-visible) {
+    background: #355846;
+    border-color: #4a755d;
+    color: #ffffff;
 }
 
 html[data-theme="dark"] .dashboard-sidebar {

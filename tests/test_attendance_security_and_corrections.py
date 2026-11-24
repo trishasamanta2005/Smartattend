@@ -971,6 +971,95 @@ print(response.status_code)
         finally:
             smartattend.app.config["DATABASE"] = original_database
 
+    def test_correction_history_features_and_permissions(self):
+        # 1. Unauthenticated redirect
+        unauth = self.client.get("/attendance-correction-history")
+        self.assertEqual(unauth.status_code, 302)
+        self.assertIn("/teacher-login", unauth.headers["Location"])
+
+        # 2. Teacher access and permission enforcement
+        self.assertEqual(self.login().status_code, 302)
+        resp = self.client.get("/attendance-correction-history")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn(b"Fixture Learner", resp.data)
+        self.assertIn(b"Fixture DSA Teacher", resp.data)
+        self.assertIn(b"Reset filters", resp.data)
+
+        # Teacher forbidden on other subjects
+        forbidden = self.client.get(
+            "/attendance-correction-history",
+            query_string={"subject": DISCRETE},
+        )
+        self.assertEqual(forbidden.status_code, 403)
+
+        # 3. Create a correction: Present -> Absent
+        attendance_date = "2025-10-15"
+        session_id = self.create_session(DSA, attendance_date, 1, "present")
+        save_res = self.save_status(attendance_date, 1, "absent")
+        self.assertEqual(save_res.status_code, 302)
+
+        # Confirm correction record is visible
+        history_resp = self.client.get("/attendance-correction-history")
+        self.assertEqual(history_resp.status_code, 200)
+        self.assertIn(b"Fixture Learner", history_resp.data)
+        self.assertIn(b"Present", history_resp.data)
+        self.assertIn(b"Absent", history_resp.data)
+        self.assertIn(b"1 change", history_resp.data)
+
+        # Filter by student
+        filter_student = self.client.get(
+            "/attendance-correction-history",
+            query_string={"student_id": self.student_id},
+        )
+        self.assertIn(b"1 change", filter_student.data)
+
+        # Filter by teacher
+        filter_teacher = self.client.get(
+            "/attendance-correction-history",
+            query_string={"teacher_id": "dsa-teacher"},
+        )
+        self.assertIn(b"1 change", filter_teacher.data)
+
+        # Filter by date range matching
+        filter_date_ok = self.client.get(
+            "/attendance-correction-history",
+            query_string={"attendance_date_from": "2025-10-01", "attendance_date_to": "2025-10-31"},
+        )
+        self.assertIn(b"1 change", filter_date_ok.data)
+
+        # Filter by date range excluding
+        filter_date_none = self.client.get(
+            "/attendance-correction-history",
+            query_string={"attendance_date_from": "2025-11-01", "attendance_date_to": "2025-11-30"},
+        )
+        self.assertIn(b"0 changes", filter_date_none.data)
+        self.assertIn(b"No correction records found", filter_date_none.data)
+
+        # 4. Administrator access across all subjects
+        token = self.csrf_token()
+        self.client.post("/logout", data={"csrf_token": token})
+        self.assertEqual(self.create_web_admin().status_code, 302)
+        self.assertEqual(self.admin_login("web-admin", ADMIN_PASSWORD).status_code, 302)
+
+        admin_hist = self.client.get("/attendance-correction-history")
+        self.assertEqual(admin_hist.status_code, 200)
+        self.assertIn(b"All subjects", admin_hist.data)
+        self.assertIn(b"Administrator audit log", admin_hist.data)
+        self.assertIn(b"1 change", admin_hist.data)
+
+        # Admin filters by specific subject
+        admin_subject_filter = self.client.get(
+            "/attendance-correction-history",
+            query_string={"subject": DSA},
+        )
+        self.assertIn(b"1 change", admin_subject_filter.data)
+
+        admin_other_subject = self.client.get(
+            "/attendance-correction-history",
+            query_string={"subject": DISCRETE},
+        )
+        self.assertIn(b"0 changes", admin_other_subject.data)
+
 
 if __name__ == "__main__":
     unittest.main()
