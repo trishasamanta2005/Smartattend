@@ -1,22 +1,48 @@
-# Virtual environment
+# Virtual environments
 .venv/
 env/
 venv/
+ENV/
 
-# Python cache
+# Python cache and test/build artifacts
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
 
-# Environment and secrets
+# Environment files, secret keys, certificates, and credentials
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+*secret_key*
+*secrets*.json
+*secrets*.yaml
+*secrets*.yml
+*secrets*.txt
+*passwords*.txt
+*passwords*.json
+*passwords*.csv
+*credentials*.json
+*.log
 
-# Local SQLite database files and exports
-instance/*.sqlite
-instance/*.db
-instance/*.json
+# Local SQLite database files, journals, and exports
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.db-journal
+instance/*
 !instance/.gitkeep
 
 # IDE and OS
