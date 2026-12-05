@@ -70,6 +70,68 @@ SQLite Database
 Processed Data and Reports
 ↓
 Browser / User Interface
+### System Architecture Diagram
+
+```mermaid
+flowchart TB
+    subgraph USERS["USER LAYER"]
+        A["Administrator"]
+        T["Teacher"]
+    end
+
+    subgraph FRONTEND["PRESENTATION LAYER - FRONTEND"]
+        B["Web Browser"]
+        C["HTML5"]
+        D["CSS3"]
+        E["JavaScript"]
+        F["Login and Dashboard Interface"]
+    end
+
+    subgraph BACKEND["APPLICATION LAYER - PYTHON FLASK"]
+        G["Flask Application"]
+        H["User Authentication"]
+        I["Student and Teacher Management"]
+        J["Attendance Management"]
+        K["Attendance Calculation"]
+        L["Reports and Eligibility Checking"]
+    end
+
+    subgraph DATABASE["DATABASE LAYER - SQLITE"]
+        M[("Student Records")]
+        N[("Teacher Accounts")]
+        O[("Subject Details")]
+        P[("Attendance Records")]
+    end
+
+    A --> B
+    T --> B
+    B --> C
+    B --> D
+    B --> E
+    C --> F
+    D --> F
+    E --> F
+    F <--> G
+
+    G --> H
+    G --> I
+    G --> J
+    G --> K
+    G --> L
+
+    H <--> N
+    I <--> M
+    I <--> N
+    J <--> P
+    J <--> O
+    K --> P
+    L --> P
+    L --> M
+
+    L --> G
+    G --> F
+    F --> B
+```
 
 5. Main Modules and Features
 
